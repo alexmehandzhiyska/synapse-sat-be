@@ -18,7 +18,7 @@ export class AuthController {
     constructor(private readonly authService: AuthService) { }
 
     @Post('register')
-    @Throttle({ default: { limit: 5, ttl: FIFTEEN_MINUTES } })
+    @Throttle({ default: { limit: 10, ttl: FIFTEEN_MINUTES } })
     register(@Body() registerDto: RegisterDto) {
         return this.authService.register(registerDto);
     }
