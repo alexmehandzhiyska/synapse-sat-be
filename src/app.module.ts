@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -16,6 +18,10 @@ import { FlashcardsModule } from './modules/flashcards/flashcards.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true
+    }),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60000, limit: 100 }],
+      errorMessage: 'Too many requests. Please try again later.'
     }),
     TypeOrmModule.forRoot({
       type: 'postgres',
@@ -38,6 +44,6 @@ import { FlashcardsModule } from './modules/flashcards/flashcards.module';
     FlashcardsModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

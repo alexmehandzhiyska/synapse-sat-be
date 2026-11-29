@@ -1,10 +1,14 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { DataSource } from 'typeorm';
 
 async function bootstrap() {
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+    // Render sits in front of the app, so rate limits must use the client IP it forwards
+    app.set('trust proxy', 1);
 
     app.enableCors({
         origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
