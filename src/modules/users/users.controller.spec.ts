@@ -3,9 +3,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { UserRole } from '../auth/entities/user.entity';
 import { AdminGuard } from '../auth/guards/admin.guard';
+import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+
+const request = {
+    user: { userId: 'admin-1', email: 'mincho@test.com', role: UserRole.ADMIN },
+} as AuthenticatedRequest;
 
 describe('UsersController', () => {
     let controller: UsersController;
@@ -39,18 +44,18 @@ describe('UsersController', () => {
     describe('update', () => {
         it('updates the given user', async () => {
             const dto = { firstName: 'Pencho', lastName: 'Dimitrov', role: UserRole.TEACHER };
-            const result = await controller.update('user-1', dto);
+            const result = await controller.update('user-1', dto, request);
 
-            expect(usersService.update).toHaveBeenCalledWith('user-1', dto);
+            expect(usersService.update).toHaveBeenCalledWith('user-1', dto, 'admin-1');
             expect(result).toBe('update-result');
         });
     });
 
     describe('deactivate', () => {
         it('deactivates the given user', async () => {
-            const result = await controller.deactivate('user-1');
+            const result = await controller.deactivate('user-1', request);
 
-            expect(usersService.deactivate).toHaveBeenCalledWith('user-1');
+            expect(usersService.deactivate).toHaveBeenCalledWith('user-1', 'admin-1');
             expect(result).toBe('deactivate-result');
         });
     });
