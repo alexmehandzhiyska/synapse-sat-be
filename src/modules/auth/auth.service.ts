@@ -34,7 +34,7 @@ export class AuthService {
         });
 
         if (existingUser) {
-            throw new ConflictException('Email is already in user. Log in or register with another email.');
+            throw new ConflictException('Email is already in use. Log in or register with another email.');
         }
 
         const passwordHash = await bcrypt.hash(registerDto.password, this.rounds);
