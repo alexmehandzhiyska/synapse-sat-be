@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 
 import { UserRole } from '../auth/entities/user.entity';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { StudentGuard } from '../auth/guards/student.guard';
 import { TeacherGuard } from '../auth/guards/teacher.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
@@ -151,10 +152,13 @@ describe('PracticeTestController', () => {
             expect(guardsFor('findAll')).toBeUndefined();
         });
 
-        it('requires a valid token to take a test', () => {
+        it('requires valid token to view tests', () => {
             expect(guardsFor('findDiagnostic')).toEqual([JwtAuthGuard]);
-            expect(guardsFor('generateCustomPacket')).toEqual([JwtAuthGuard]);
             expect(guardsFor('findOne')).toEqual([JwtAuthGuard]);
+        });
+
+        it('restricts custom packets to students', () => {
+            expect(guardsFor('generateCustomPacket')).toEqual([StudentGuard]);
         });
 
         it('restricts managing tests and questions to teachers', () => {
@@ -162,6 +166,7 @@ describe('PracticeTestController', () => {
             expect(guardsFor('remove')).toEqual([TeacherGuard]);
             expect(guardsFor('createQuestion')).toEqual([TeacherGuard]);
             expect(guardsFor('updateQuestion')).toEqual([TeacherGuard]);
+            expect(guardsFor('deleteQuestion')).toEqual([TeacherGuard]);
         });
     });
 });

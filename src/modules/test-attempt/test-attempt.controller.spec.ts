@@ -2,7 +2,7 @@ import { GUARDS_METADATA, HTTP_CODE_METADATA } from '@nestjs/common/constants';
 import { Test, TestingModule } from '@nestjs/testing';
 
 import { UserRole } from '../auth/entities/user.entity';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { StudentGuard } from '../auth/guards/student.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 
 import { TestAttemptController } from './test-attempt.controller';
@@ -140,8 +140,8 @@ describe('TestAttemptController', () => {
     });
 
     describe('guards', () => {
-        it('requires a valid token for every route', () => {
-            expect(Reflect.getMetadata(GUARDS_METADATA, TestAttemptController)).toEqual([JwtAuthGuard]);
+        it('restricts every route to students', () => {
+            expect(Reflect.getMetadata(GUARDS_METADATA, TestAttemptController)).toEqual([StudentGuard]);
         });
     });
 });

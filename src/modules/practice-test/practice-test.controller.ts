@@ -5,6 +5,7 @@ import { CreateQuestionDto } from './dto/create-question.dto';
 import { GenerateCustomPacketDto } from './dto/generate-custom-packet.dto';
 import { UpdateQuestionDto } from './dto/update-question.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { StudentGuard } from '../auth/guards/student.guard';
 import { TeacherGuard } from '../auth/guards/teacher.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 import { UserRole } from '../auth/entities/user.entity';
@@ -30,7 +31,7 @@ export class PracticeTestController {
         return this.practiceTestService.findDiagnostic();
     }
 
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(StudentGuard)
     @Post('custom-packet')
     generateCustomPacket(@Body() dto: GenerateCustomPacketDto, @Req() req: AuthenticatedRequest) {
         return this.practiceTestService.generateCustomPacket(req.user.userId, dto);

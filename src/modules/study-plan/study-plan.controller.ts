@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Put, Req, UseGuards } from '@nestjs/common';
 
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { StudentGuard } from '../auth/guards/student.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 import { UpsertStudyPlanDto } from './dto/upsert-study-plan.dto';
 import { StudyPlanService } from './study-plan.service';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(StudentGuard)
 @Controller('study-plan')
 export class StudyPlanController {
     constructor(private readonly studyPlanService: StudyPlanService) { }

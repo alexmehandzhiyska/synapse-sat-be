@@ -1,12 +1,12 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { StudentGuard } from '../auth/guards/student.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 import { CreateNotebookEntryDto } from './dto/create-notebook-entry.dto';
 import { UpdateNotebookEntryDto } from './dto/update-notebook-entry.dto';
 import { NotebookService } from './notebook.service';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(StudentGuard)
 @Controller('notebook')
 export class NotebookController {
     constructor(private readonly notebookService: NotebookService) { }

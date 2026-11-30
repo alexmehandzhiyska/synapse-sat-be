@@ -10,14 +10,14 @@ import {
     UseGuards,
 } from '@nestjs/common';
 
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { StudentGuard } from '../auth/guards/student.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
 import { CreateTestAttemptDto } from './dto/create-test-attempt.dto';
 import { UpdateTimeRemainingDto } from './dto/update-time-remaining.dto';
 import { UpsertAnswerDto } from './dto/upsert-answer.dto';
 import { TestAttemptService } from './test-attempt.service';
 
-@UseGuards(JwtAuthGuard)
+@UseGuards(StudentGuard)
 @Controller('test-attempts')
 export class TestAttemptController {
     constructor(private readonly testAttemptService: TestAttemptService) { }
