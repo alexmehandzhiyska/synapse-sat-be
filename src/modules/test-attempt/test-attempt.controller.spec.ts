@@ -16,6 +16,7 @@ describe('TestAttemptController', () => {
     let controller: TestAttemptController;
     let testAttemptService: Record<
         'getAllCompleted'
+        | 'getUnfinishedPackets'
         | 'getOne'
         | 'getScore'
         | 'getScoreDistribution'
@@ -30,6 +31,7 @@ describe('TestAttemptController', () => {
     beforeEach(async () => {
         testAttemptService = {
             getAllCompleted: jest.fn().mockResolvedValue('get-all-completed-result'),
+            getUnfinishedPackets: jest.fn().mockResolvedValue('get-unfinished-packets-result'),
             getOne: jest.fn().mockResolvedValue('get-one-result'),
             getScore: jest.fn().mockResolvedValue('get-score-result'),
             getScoreDistribution: jest.fn().mockResolvedValue('get-score-distribution-result'),
@@ -54,6 +56,15 @@ describe('TestAttemptController', () => {
 
             expect(testAttemptService.getAllCompleted).toHaveBeenCalledWith('user-1');
             expect(result).toBe('get-all-completed-result');
+        });
+    });
+
+    describe('getUnfinishedPackets', () => {
+        it("returns authenticated user's unfinished packets", async () => {
+            const result = await controller.getUnfinishedPackets(request);
+
+            expect(testAttemptService.getUnfinishedPackets).toHaveBeenCalledWith('user-1');
+            expect(result).toBe('get-unfinished-packets-result');
         });
     });
 

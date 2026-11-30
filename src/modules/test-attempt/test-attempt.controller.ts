@@ -27,6 +27,11 @@ export class TestAttemptController {
         return this.testAttemptService.getAllCompleted(req.user.userId);
     }
 
+    @Get('unfinished-packets')
+    getUnfinishedPackets(@Req() req: AuthenticatedRequest) {
+        return this.testAttemptService.getUnfinishedPackets(req.user.userId);
+    }
+
     @Get(':attemptId')
     getOne(@Param('attemptId') attemptId: string, @Req() req: AuthenticatedRequest) {
         return this.testAttemptService.getOne(attemptId, req.user.userId);

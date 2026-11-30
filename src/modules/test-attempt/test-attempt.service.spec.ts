@@ -671,5 +671,43 @@ describe('TestAttemptService', () => {
                 { name: Section.MATH, scaled: 200 },
             ]);
         });
+
+        it('flags completed packet with number correct', async () => {
+            const attempt = {
+                id: 'attempt-1',
+                testId: 'test-1',
+                completedAt: new Date('2024-01-01T00:00:00.000Z'),
+                test: { title: 'Packet', type: TestType.CUSTOM },
+                moduleRoutes: {},
+                answers: [
+                    { questionId: 'q1', selectedChoiceId: 'q1-correct' },
+                    { questionId: 'q2', selectedChoiceId: 'q2-wrong' },
+                ],
+            };
+
+            testAttemptRepository.find!.mockResolvedValue([attempt]);
+            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest(TestType.CUSTOM));
+
+            const [summary] = await service.getAllCompleted('user-1');
+
+            expect(summary).toMatchObject({ isCustom: true, totalRaw: 1, totalQuestions: 3 });
+        });
+    });
+
+    describe('getUnfinishedPackets', () => {
+        it("lists user's unfinished packets", async () => {
+            const startedAt = new Date('2024-01-01T00:00:00.000Z');
+            testAttemptRepository.find!.mockResolvedValue([
+                { id: 'attempt-1', testId: 'test-1', startedAt, test: { title: 'Packet' } },
+            ]);
+
+            const result = await service.getUnfinishedPackets('user-1');
+
+            expect(testAttemptRepository.find).toHaveBeenCalledWith(expect.objectContaining({
+                where: expect.objectContaining({ userId: 'user-1', test: { type: TestType.CUSTOM } }),
+            }));
+            
+            expect(result).toEqual([{ id: 'attempt-1', testId: 'test-1', testTitle: 'Packet', startedAt }]);
+        });
     });
 });

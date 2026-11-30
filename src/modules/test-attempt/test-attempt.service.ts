@@ -40,9 +40,9 @@ export class TestAttemptService {
     }
 
     async getAllCompleted(userId: string) {
-        // Custom packets are excluded from progress tracking and charts
+        // Custom packets are included but flagged, so they can be kept out of progress tracking and charts
         const completedTests = await this.testAttemptRepository.find({
-            where: { userId, completedAt: Not(IsNull()), test: { type: Not(TestType.CUSTOM) } },
+            where: { userId, completedAt: Not(IsNull()) },
             relations: { test: true, answers: true },
             order: { completedAt: 'DESC' },
         });
@@ -61,7 +61,10 @@ export class TestAttemptService {
                     testId: testAttempt.testId,
                     testTitle: testAttempt.test.title,
                     isCheckIn: testAttempt.test.type === TestType.CHECK_IN,
+                    isCustom: testAttempt.test.type === TestType.CUSTOM,
                     completedAt: testAttempt.completedAt,
+                    totalRaw: scoreReport.totalRaw,
+                    totalQuestions: scoreReport.sections.reduce((sum, section) => sum + section.total, 0),
                     totalScaled: scoreReport.totalScaled,
                     sections: scoreReport.sections.map((section) => ({
                         name: section.name,
@@ -70,6 +73,21 @@ export class TestAttemptService {
                 };
             }),
         );
+    }
+
+    async getUnfinishedPackets(userId: string) {
+        const attempts = await this.testAttemptRepository.find({
+            where: { userId, completedAt: IsNull(), test: { type: TestType.CUSTOM } },
+            relations: { test: true },
+            order: { startedAt: 'DESC' },
+        });
+
+        return attempts.map((attempt) => ({
+            id: attempt.id,
+            testId: attempt.testId,
+            testTitle: attempt.test.title,
+            startedAt: attempt.startedAt,
+        }));
     }
 
     async startOrResume(testId: string, userId: string) {
