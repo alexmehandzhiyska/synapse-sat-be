@@ -1,8 +1,10 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { LessonProgress } from '../lessons/entities/lesson-progress.entity';
+import { Lesson } from '../lessons/entities/lesson.entity';
 import { PracticeTest } from '../practice-test/entities/practice-test.entity';
 import { Difficulty, Domain, ModuleVariant, Section, TestType } from '../practice-test/enums/practice-test.enums';
 
@@ -26,6 +28,7 @@ const createMockRepository = (): MockRepository => ({
     findOne: jest.fn(),
     findOneOrFail: jest.fn(),
     find: jest.fn(),
+    count: jest.fn(),
     create: jest.fn((data) => data),
     save: jest.fn(async (entity) => entity),
     createQueryBuilder: jest.fn(() => createMockQueryBuilder()),
@@ -77,11 +80,15 @@ describe('TestAttemptService', () => {
     let testAttemptRepository: MockRepository;
     let userAnswerRepository: MockRepository;
     let practiceTestRepository: MockRepository;
+    let lessonRepository: MockRepository;
+    let lessonProgressRepository: MockRepository;
 
     beforeEach(async () => {
         testAttemptRepository = createMockRepository();
         userAnswerRepository = createMockRepository();
         practiceTestRepository = createMockRepository();
+        lessonRepository = createMockRepository();
+        lessonProgressRepository = createMockRepository();
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -89,6 +96,8 @@ describe('TestAttemptService', () => {
                 { provide: getRepositoryToken(TestAttempt), useValue: testAttemptRepository },
                 { provide: getRepositoryToken(UserAnswer), useValue: userAnswerRepository },
                 { provide: getRepositoryToken(PracticeTest), useValue: practiceTestRepository },
+                { provide: getRepositoryToken(Lesson), useValue: lessonRepository },
+                { provide: getRepositoryToken(LessonProgress), useValue: lessonProgressRepository },
             ],
         }).compile();
 
@@ -184,6 +193,47 @@ describe('TestAttemptService', () => {
                 moduleRoutes: { [Section.READING_WRITING]: ModuleVariant.EASY },
                 answers: [{ questionId: 'q1', selectedChoiceId: 'q1-correct' }],
             });
+        });
+
+        it('locks check-in until all domain lessons are watched', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1', type: TestType.CHECK_IN, domain: Domain.ALGEBRA });
+            lessonRepository.find!.mockResolvedValue([{ id: 'lesson-1' }, { id: 'lesson-2' }]);
+            lessonProgressRepository.count!.mockResolvedValue(1);
+
+            await expect(service.startOrResume('test-1', 'user-1')).rejects.toBeInstanceOf(ForbiddenException);
+            expect(lessonRepository.find).toHaveBeenCalledWith(expect.objectContaining({ where: { domain: Domain.ALGEBRA } }));
+            expect(testAttemptRepository.createQueryBuilder).not.toHaveBeenCalled();
+        });
+
+        it('starts check-in once all domain lessons are watched', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1', type: TestType.CHECK_IN, domain: Domain.ALGEBRA });
+            lessonRepository.find!.mockResolvedValue([{ id: 'lesson-1' }, { id: 'lesson-2' }]);
+            lessonProgressRepository.count!.mockResolvedValue(2);
+            testAttemptRepository.findOneOrFail!.mockResolvedValue({ id: 'attempt-1', testId: 'test-1', completedAt: null, answers: [] });
+
+            const result = await service.startOrResume('test-1', 'user-1');
+
+            expect(result.id).toBe('attempt-1');
+        });
+
+        it('starts check-in when domain has no lessons', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1', type: TestType.CHECK_IN, domain: Domain.ALGEBRA });
+            lessonRepository.find!.mockResolvedValue([]);
+            testAttemptRepository.findOneOrFail!.mockResolvedValue({ id: 'attempt-1', testId: 'test-1', completedAt: null, answers: [] });
+
+            const result = await service.startOrResume('test-1', 'user-1');
+
+            expect(lessonProgressRepository.count).not.toHaveBeenCalled();
+            expect(result.id).toBe('attempt-1');
+        });
+
+        it('skips lesson check for non-check-in test', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1', type: TestType.STANDARD });
+            testAttemptRepository.findOneOrFail!.mockResolvedValue({ id: 'attempt-1', testId: 'test-1', completedAt: null, answers: [] });
+
+            await service.startOrResume('test-1', 'user-1');
+
+            expect(lessonRepository.find).not.toHaveBeenCalled();
         });
     });
 
