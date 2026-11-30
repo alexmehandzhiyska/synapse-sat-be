@@ -69,6 +69,7 @@ export interface ScoreReport {
     attemptId: string;
     isDiagnostic: boolean;
     isCustom: boolean;
+    isCheckIn: boolean;
     totalRaw: number;
     totalScaled: number;
     sections: SectionScore[];
@@ -236,6 +237,7 @@ export function buildScoreReport(
         attemptId,
         isDiagnostic: test.type === TestType.DIAGNOSTIC,
         isCustom: test.type === TestType.CUSTOM,
+        isCheckIn: test.type === TestType.CHECK_IN,
         totalRaw,
         totalScaled,
         sections,

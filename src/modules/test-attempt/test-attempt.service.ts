@@ -60,6 +60,7 @@ export class TestAttemptService {
                     id: testAttempt.id,
                     testId: testAttempt.testId,
                     testTitle: testAttempt.test.title,
+                    isCheckIn: testAttempt.test.type === TestType.CHECK_IN,
                     completedAt: testAttempt.completedAt,
                     totalScaled: scoreReport.totalScaled,
                     sections: scoreReport.sections.map((section) => ({
