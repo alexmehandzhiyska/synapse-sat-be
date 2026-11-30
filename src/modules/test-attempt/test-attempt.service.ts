@@ -1,7 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Not, Repository } from 'typeorm';
 
+import { LessonProgress } from '../lessons/entities/lesson-progress.entity';
+import { Lesson } from '../lessons/entities/lesson.entity';
 import { PracticeTest } from '../practice-test/entities/practice-test.entity';
 import { Domain, TestType } from '../practice-test/enums/practice-test.enums';
 
@@ -24,6 +26,12 @@ export class TestAttemptService {
 
         @InjectRepository(PracticeTest)
         private readonly practiceTestRepository: Repository<PracticeTest>,
+
+        @InjectRepository(Lesson)
+        private readonly lessonRepository: Repository<Lesson>,
+
+        @InjectRepository(LessonProgress)
+        private readonly lessonProgressRepository: Repository<LessonProgress>,
     ) { }
 
     async getOne(attemptId: string, userId: string) {
@@ -70,6 +78,10 @@ export class TestAttemptService {
             throw new NotFoundException(`Practice test ${testId} not found.`);
         }
 
+        if (test.type === TestType.CHECK_IN && test.domain) {
+            await this.assertDomainLessonsWatched(test.domain, userId);
+        }
+
         await this.testAttemptRepository
             .createQueryBuilder()
             .insert()
@@ -84,6 +96,22 @@ export class TestAttemptService {
         });
 
         return this.toAttemptResponse(activeAttempt);
+    }
+
+    private async assertDomainLessonsWatched(domain: Domain, userId: string): Promise<void> {
+        const lessons = await this.lessonRepository.find({ where: { domain }, select: { id: true } });
+
+        if (lessons.length === 0) {
+            return;
+        }
+
+        const watchedCount = await this.lessonProgressRepository.count({
+            where: { userId, lessonId: In(lessons.map((lesson) => lesson.id)) },
+        });
+
+        if (watchedCount < lessons.length) {
+            throw new ForbiddenException('Watch all lessons in this domain before taking its check-in test.');
+        }
     }
 
     async upsertAnswer(
