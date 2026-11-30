@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -309,7 +309,7 @@ describe('TestAttemptService', () => {
                 id: 'attempt-1',
                 userId: 'user-1',
                 testId: 'test-1',
-                currentModuleIndex: 1,
+                currentModuleIndex: 0,
                 moduleSecondsRemaining: 120,
                 moduleRoutes: {},
                 completedAt: null,
@@ -320,9 +320,26 @@ describe('TestAttemptService', () => {
             const result = await service.advanceModule('attempt-1', 'user-1');
 
             expect(testAttemptRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ currentModuleIndex: 2, moduleSecondsRemaining: null }),
+                expect.objectContaining({ currentModuleIndex: 1, moduleSecondsRemaining: null }),
             );
-            expect(result.currentModuleIndex).toBe(2);
+            expect(result.currentModuleIndex).toBe(1);
+        });
+
+        it('rejects advancing past last module', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({
+                id: 'attempt-1',
+                userId: 'user-1',
+                testId: 'test-1',
+                currentModuleIndex: 1,
+                moduleRoutes: {},
+                completedAt: null,
+                answers: [],
+            });
+            
+            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest());
+
+            await expect(service.advanceModule('attempt-1', 'user-1')).rejects.toBeInstanceOf(BadRequestException);
+            expect(testAttemptRepository.save).not.toHaveBeenCalled();
         });
 
         it('routes to hard module 2 when module 1 meets threshold', async () => {

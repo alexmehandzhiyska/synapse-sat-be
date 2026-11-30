@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Not, Repository } from 'typeorm';
 
@@ -150,10 +150,16 @@ export class TestAttemptService {
             relations: { sections: { modules: { questions: { answerChoices: true } } } },
         });
 
-        const finishedModule = getAttemptModules(test, testAttempt.moduleRoutes)[testAttempt.currentModuleIndex];
+        const modules = getAttemptModules(test, testAttempt.moduleRoutes);
+
+        if (testAttempt.currentModuleIndex >= modules.length - 1) {
+            throw new BadRequestException('This is already the last module.');
+        }
+
+        const finishedModule = modules[testAttempt.currentModuleIndex];
 
         // Finishing module 1 decides which module 2 the student gets
-        if (finishedModule && isAdaptiveTest(test) && finishedModule.module.position === 1) {
+        if (isAdaptiveTest(test) && finishedModule.module.position === 1) {
             const { correct, total } = scoreModule(finishedModule.module, testAttempt.answers);
 
             testAttempt.moduleRoutes = {
