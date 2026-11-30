@@ -128,7 +128,7 @@ export class LessonsService {
         const lessonCountByDomain = new Map<Domain, number>();
 
         for (const lesson of lessons) {
-            let currentLessonCount = lessonCountByDomain.get(lesson.domain) ?? 0;
+            const currentLessonCount = lessonCountByDomain.get(lesson.domain) ?? 0;
             lessonCountByDomain.set(lesson.domain, currentLessonCount + 1);
         }
 
