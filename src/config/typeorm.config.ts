@@ -10,6 +10,7 @@ export default new DataSource({
   database: process.env.DB_NAME ?? 'synapse_sat',
   entities: [__dirname + '/../**/*.entity.{ts,js}'],
   migrations: [__dirname + '/../migrations/*.{ts,js}'],
+  migrationsTransactionMode: 'each',
   synchronize: false,
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
 });
