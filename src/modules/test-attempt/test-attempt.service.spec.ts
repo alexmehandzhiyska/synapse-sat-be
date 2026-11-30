@@ -150,6 +150,13 @@ describe('TestAttemptService', () => {
             await expect(service.startOrResume('missing-test', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
         });
 
+        it("hides another student's packet", async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1', type: TestType.CUSTOM, ownerId: 'user-2' });
+
+            await expect(service.startOrResume('test-1', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
+            expect(testAttemptRepository.createQueryBuilder).not.toHaveBeenCalled();
+        });
+
         it('creates the attempt if needed and returns the active attempt', async () => {
             practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1' });
             testAttemptRepository.findOneOrFail!.mockResolvedValue({

@@ -40,7 +40,7 @@ export class PracticeTestController {
     @UseGuards(JwtAuthGuard)
     @Get(':id')
     findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-        return this.practiceTestService.findOne(id, req.user.role === UserRole.TEACHER);
+        return this.practiceTestService.findOne(id, req.user.userId, req.user.role === UserRole.TEACHER);
     }
 
     @UseGuards(TeacherGuard)

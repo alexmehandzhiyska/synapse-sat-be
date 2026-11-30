@@ -75,7 +75,7 @@ export class TestAttemptService {
     async startOrResume(testId: string, userId: string) {
         const test = await this.practiceTestRepository.findOne({ where: { id: testId } });
 
-        if (!test) {
+        if (!test || (test.type === TestType.CUSTOM && test.ownerId !== userId)) {
             throw new NotFoundException(`Practice test ${testId} not found.`);
         }
 

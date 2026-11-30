@@ -230,8 +230,13 @@ export class PracticeTestService {
         return test;
     }
 
-    async findOne(id: string, isTeacher: boolean) {
+    async findOne(id: string, userId: string, isTeacher: boolean) {
         const test = await this.getFullTest(id);
+
+        if (test.type === TestType.CUSTOM && test.ownerId !== userId) {
+            throw new NotFoundException(`Practice test ${id} not found.`);
+        }
+
         return toFullPracticeTestResponse(test, isTeacher);
     }
 

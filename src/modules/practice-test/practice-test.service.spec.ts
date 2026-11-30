@@ -191,13 +191,13 @@ describe('PracticeTestService', () => {
         it('throws NotFoundException when the test does not exist', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(null);
 
-            await expect(service.findOne('missing-id', false)).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.findOne('missing-id', 'user-1', false)).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('hides answer correctness from students', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(buildFullTest());
 
-            const result = await service.findOne('test-1', false);
+            const result = await service.findOne('test-1', 'user-1', false);
 
             const [choice] = result.sections[0].modules[0].questions[0].answerChoices;
             expect(choice).not.toHaveProperty('isCorrect');
@@ -206,7 +206,7 @@ describe('PracticeTestService', () => {
         it('exposes answer correctness to teachers and sorts sections', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(buildFullTest());
 
-            const result = await service.findOne('test-1', true);
+            const result = await service.findOne('test-1', 'user-1', true);
 
             expect(result.sections.map((section) => section.name)).toEqual([
                 Section.READING_WRITING,
@@ -214,6 +214,20 @@ describe('PracticeTestService', () => {
             ]);
             const [choice] = result.sections[0].modules[0].questions[0].answerChoices;
             expect(choice).toMatchObject({ isCorrect: true });
+        });
+
+        it("hides another student's packet", async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ ...buildFullTest(), type: TestType.CUSTOM, ownerId: 'user-2' });
+
+            await expect(service.findOne('test-1', 'user-1', false)).rejects.toBeInstanceOf(NotFoundException);
+        });
+
+        it('returns own packet', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ ...buildFullTest(), type: TestType.CUSTOM, ownerId: 'user-1' });
+
+            const result = await service.findOne('test-1', 'user-1', false);
+
+            expect(result.id).toBe('test-1');
         });
     });
 

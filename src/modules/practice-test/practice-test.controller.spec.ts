@@ -94,20 +94,20 @@ describe('PracticeTestController', () => {
         it('includes correct answers for a teacher', async () => {
             const result = await controller.findOne('test-1', buildRequest(UserRole.TEACHER));
 
-            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', true);
+            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', 'user-1', true);
             expect(result).toBe('find-one-result');
         });
 
         it('hides correct answers from a student', async () => {
             await controller.findOne('test-1', buildRequest(UserRole.STUDENT));
 
-            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', false);
+            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', 'user-1', false);
         });
 
         it('hides correct answers from an admin', async () => {
             await controller.findOne('test-1', buildRequest(UserRole.ADMIN));
 
-            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', false);
+            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', 'user-1', false);
         });
     });
 
