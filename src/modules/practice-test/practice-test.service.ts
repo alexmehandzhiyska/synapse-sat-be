@@ -1,7 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, MoreThan, Not, Repository } from 'typeorm';
 
+import { TestAttempt } from '../test-attempt/entities/test-attempt.entity';
 import { UserAnswer } from '../test-attempt/entities/user-answer.entity';
 import { SECTION_ORDER } from './constants/practice-test.constants';
 import { CreatePracticeTestDto } from './dto/create-practice-test.dto';
@@ -32,6 +33,8 @@ export class PracticeTestService {
         private readonly answerChoiceRepository: Repository<AnswerChoice>,
         @InjectRepository(UserAnswer)
         private readonly userAnswerRepository: Repository<UserAnswer>,
+        @InjectRepository(TestAttempt)
+        private readonly testAttemptRepository: Repository<TestAttempt>,
     ) { }
 
     async create(createPracticeTestDto: CreatePracticeTestDto): Promise<PracticeTest> {
@@ -343,10 +346,20 @@ export class PracticeTestService {
     }
 
     async deleteQuestion(questionId: string): Promise<void> {
-        const question = await this.questionRepository.findOne({ where: { id: questionId } });
+        const question = await this.questionRepository.findOne({
+            where: { id: questionId },
+            relations: { module: { section: true } },
+        });
 
         if (!question) {
             throw new NotFoundException(`Question ${questionId} not found.`);
+        }
+
+        // Removing a question would change the scores students already got on this test
+        const attemptCount = await this.testAttemptRepository.count({ where: { testId: question.module.section.testId } });
+
+        if (attemptCount > 0) {
+            throw new ConflictException("Students have already taken this test, so its questions can't be deleted.");
         }
 
         // Close the gap so the module's positions stay 1..n and the next added question doesn't reuse a position

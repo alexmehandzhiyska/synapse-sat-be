@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -8,6 +8,7 @@ import { PracticeTest } from './entities/practice-test.entity';
 import { Module as PracticeTestModule } from './entities/module.entity';
 import { Question } from './entities/question.entity';
 import { AnswerChoice } from './entities/answer-choice.entity';
+import { TestAttempt } from '../test-attempt/entities/test-attempt.entity';
 import { UserAnswer } from '../test-attempt/entities/user-answer.entity';
 import { Difficulty, Domain, ModuleVariant, QuestionStatusFilter, Section, TestType } from './enums/practice-test.enums';
 
@@ -44,6 +45,7 @@ describe('PracticeTestService', () => {
     let questionRepository: MockRepository;
     let answerChoiceRepository: MockRepository;
     let userAnswerRepository: MockRepository;
+    let testAttemptRepository: MockRepository;
 
     beforeEach(async () => {
         practiceTestRepository = createMockRepository();
@@ -51,6 +53,7 @@ describe('PracticeTestService', () => {
         questionRepository = createMockRepository();
         answerChoiceRepository = createMockRepository();
         userAnswerRepository = createMockRepository();
+        testAttemptRepository = createMockRepository();
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -60,6 +63,7 @@ describe('PracticeTestService', () => {
                 { provide: getRepositoryToken(Question), useValue: questionRepository },
                 { provide: getRepositoryToken(AnswerChoice), useValue: answerChoiceRepository },
                 { provide: getRepositoryToken(UserAnswer), useValue: userAnswerRepository },
+                { provide: getRepositoryToken(TestAttempt), useValue: testAttemptRepository },
             ],
         }).compile();
 
@@ -498,6 +502,46 @@ describe('PracticeTestService', () => {
 
                 expect(createdQuestions().map((question) => question.prompt)).toEqual(['unsolved', 'correct', 'incorrect']);
             });
+        });
+    });
+
+    describe('deleteQuestion', () => {
+        const question = { id: 'question-1', moduleId: 'module-1', position: 2, module: { section: { testId: 'test-1' } } };
+        let manager: { delete: jest.Mock; decrement: jest.Mock };
+
+        beforeEach(() => {
+            manager = { delete: jest.fn(), decrement: jest.fn() };
+            (questionRepository as any).manager = { transaction: jest.fn(async (callback) => callback(manager)) };
+        });
+
+        it('throws NotFoundException when question does not exist', async () => {
+            questionRepository.findOne!.mockResolvedValue(null);
+
+            await expect(service.deleteQuestion('missing-id')).rejects.toBeInstanceOf(NotFoundException);
+        });
+
+        it('rejects deleting from test with attempts', async () => {
+            questionRepository.findOne!.mockResolvedValue(question);
+            testAttemptRepository.count!.mockResolvedValue(1);
+
+            await expect(service.deleteQuestion('question-1')).rejects.toBeInstanceOf(ConflictException);
+            expect(testAttemptRepository.count).toHaveBeenCalledWith({ where: { testId: 'test-1' } });
+            expect(manager.delete).not.toHaveBeenCalled();
+        });
+
+        it('deletes question and shifts later positions up', async () => {
+            questionRepository.findOne!.mockResolvedValue(question);
+            testAttemptRepository.count!.mockResolvedValue(0);
+
+            await service.deleteQuestion('question-1');
+
+            expect(manager.delete).toHaveBeenCalledWith(Question, { id: 'question-1' });
+            expect(manager.decrement).toHaveBeenCalledWith(
+                Question,
+                expect.objectContaining({ moduleId: 'module-1' }),
+                'position',
+                1,
+            );
         });
     });
 
