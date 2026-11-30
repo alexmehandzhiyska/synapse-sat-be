@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -65,6 +66,10 @@ describe('StudyPlanService', () => {
     });
 
     describe('upsert', () => {
+        beforeEach(() => {
+            jest.useFakeTimers().setSystemTime(new Date('2026-01-01T12:00:00Z'));
+        });
+
         it('creates a new study plan when none exists', async () => {
             studyPlanRepository.findOne!.mockResolvedValue(null);
 
@@ -95,6 +100,35 @@ describe('StudyPlanService', () => {
 
             expect(studyPlanRepository.create).not.toHaveBeenCalled();
             expect(result).toEqual({ goalScore: 1500, prepStartDate: '2026-01-01', testDate: '2026-12-05' });
+        });
+
+        it('rejects new plan starting in past', async () => {
+            studyPlanRepository.findOne!.mockResolvedValue(null);
+
+            await expect(service.upsert('user-1', { goalScore: 1200, prepStartDate: '2025-12-31', testDate: '2026-09-12' })).rejects.toBeInstanceOf(BadRequestException);
+            expect(studyPlanRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('keeps past start date of started plan', async () => {
+            studyPlanRepository.findOne!.mockResolvedValue({ userId: 'user-1', goalScore: 1000, prepStartDate: '2025-06-01', testDate: '2026-08-22' });
+
+            const result = await service.upsert('user-1', { goalScore: 1500, prepStartDate: '2025-06-01', testDate: '2026-08-22' });
+
+            expect(result).toEqual({ goalScore: 1500, prepStartDate: '2025-06-01', testDate: '2026-08-22' });
+        });
+
+        it('rejects changing start date to past', async () => {
+            studyPlanRepository.findOne!.mockResolvedValue({ userId: 'user-1', goalScore: 1000, prepStartDate: '2025-06-01', testDate: '2026-08-22' });
+
+            await expect(service.upsert('user-1', { goalScore: 1000, prepStartDate: '2025-07-01', testDate: '2026-08-22' })).rejects.toBeInstanceOf(BadRequestException);
+            expect(studyPlanRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('rejects start date after test date', async () => {
+            studyPlanRepository.findOne!.mockResolvedValue(null);
+
+            await expect(service.upsert('user-1', { goalScore: 1200, prepStartDate: '2026-09-13', testDate: '2026-09-12' })).rejects.toBeInstanceOf(BadRequestException);
+            expect(studyPlanRepository.save).not.toHaveBeenCalled();
         });
     });
 });

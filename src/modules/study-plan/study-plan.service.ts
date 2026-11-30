@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { SAT_TEST_DATES } from './constants/study-plan.constants';
 import { UpsertStudyPlanDto } from './dto/upsert-study-plan.dto';
 import { StudyPlan } from './entities/study-plan.entity';
+
+const getToday = () => new Date().toISOString().split('T')[0];
 
 @Injectable()
 export class StudyPlanService {
@@ -13,7 +15,7 @@ export class StudyPlanService {
     ) { }
 
     getTestDates() {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getToday();
         return SAT_TEST_DATES.filter((date) => date >= today);
     }
 
@@ -37,6 +39,17 @@ export class StudyPlanService {
         let studyPlan = await this.studyPlanRepository.findOne({
             where: { userId }
         });
+
+        // A plan that has already started keeps its past start date - only a new one must be today or later
+        const isNewStartDate = studyPlan?.prepStartDate !== upsertStudyPlanDto.prepStartDate;
+
+        if (isNewStartDate && upsertStudyPlanDto.prepStartDate < getToday()) {
+            throw new BadRequestException('Your starting date needs to be today or later.');
+        }
+
+        if (upsertStudyPlanDto.prepStartDate > upsertStudyPlanDto.testDate) {
+            throw new BadRequestException('Your starting date needs to be before your test date.');
+        }
 
         if (!studyPlan) {
             studyPlan = this.studyPlanRepository.create({ userId });
