@@ -21,7 +21,7 @@ const guardsFor = (method: keyof PracticeTestController) => Reflect.getMetadata(
 describe('PracticeTestController', () => {
     let controller: PracticeTestController;
     let practiceTestService: Record<
-        'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'remove' | 'createQuestion' | 'updateQuestion',
+        'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'update' | 'remove' | 'createQuestion' | 'updateQuestion',
         jest.Mock
     >;
 
@@ -32,6 +32,7 @@ describe('PracticeTestController', () => {
             findDiagnostic: jest.fn().mockResolvedValue('find-diagnostic-result'),
             generateCustomPacket: jest.fn().mockResolvedValue('generate-custom-packet-result'),
             findOne: jest.fn().mockResolvedValue('find-one-result'),
+            update: jest.fn().mockResolvedValue('update-result'),
             remove: jest.fn().mockResolvedValue(undefined),
             createQuestion: jest.fn().mockResolvedValue('create-question-result'),
             updateQuestion: jest.fn().mockResolvedValue('update-question-result'),
@@ -111,6 +112,16 @@ describe('PracticeTestController', () => {
         });
     });
 
+    describe('update', () => {
+        it('updates practice test title', async () => {
+            const dto = { title: 'Title' };
+            const result = await controller.update('test-1', dto);
+
+            expect(practiceTestService.update).toHaveBeenCalledWith('test-1', dto);
+            expect(result).toBe('update-result');
+        });
+    });
+
     describe('remove', () => {
         it('removes the given practice test', async () => {
             await controller.remove('test-1');
@@ -163,6 +174,7 @@ describe('PracticeTestController', () => {
 
         it('restricts managing tests and questions to teachers', () => {
             expect(guardsFor('create')).toEqual([TeacherGuard]);
+            expect(guardsFor('update')).toEqual([TeacherGuard]);
             expect(guardsFor('remove')).toEqual([TeacherGuard]);
             expect(guardsFor('createQuestion')).toEqual([TeacherGuard]);
             expect(guardsFor('updateQuestion')).toEqual([TeacherGuard]);

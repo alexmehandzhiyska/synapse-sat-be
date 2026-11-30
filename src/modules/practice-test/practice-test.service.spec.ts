@@ -501,6 +501,24 @@ describe('PracticeTestService', () => {
         });
     });
 
+    describe('update', () => {
+        it('throws NotFoundException when test does not exist', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue(null);
+
+            await expect(service.update('missing-id', { title: 'Title' })).rejects.toBeInstanceOf(NotFoundException);
+            expect(practiceTestRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('renames test', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1', title: 'Old' });
+
+            const result = await service.update('test-1', { title: 'Title' });
+
+            expect(practiceTestRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 'test-1', title: 'Title' }));
+            expect(result.title).toBe('Title');
+        });
+    });
+
     describe('remove', () => {
         it('throws NotFoundException when the test does not exist', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(null);
