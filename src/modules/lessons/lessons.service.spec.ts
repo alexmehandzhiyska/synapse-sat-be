@@ -18,6 +18,7 @@ const createMockRepository = (): MockRepository => ({
     find: jest.fn(),
     findOne: jest.fn(),
     count: jest.fn(),
+    maximum: jest.fn(),
     create: jest.fn((data) => data),
     save: jest.fn(async (entity) => entity),
     delete: jest.fn(),
@@ -81,21 +82,29 @@ describe('LessonsService', () => {
     });
 
     describe('add', () => {
-        it("positions the new lesson after the domain's existing lessons", async () => {
-            lessonRepository.count!.mockResolvedValue(2);
+        it("positions new lesson after domain's highest position", async () => {
+            lessonRepository.maximum!.mockResolvedValue(2);
 
             const lesson = await service.add(Domain.ALGEBRA, {
                 title: 'Solving equations',
                 videoUrl: 'https://www.youtube.com/watch',
             });
 
-            expect(lessonRepository.count).toHaveBeenCalledWith({ where: { domain: Domain.ALGEBRA } });
+            expect(lessonRepository.maximum).toHaveBeenCalledWith('position', { domain: Domain.ALGEBRA });
             expect(lesson).toMatchObject({
                 domain: Domain.ALGEBRA,
                 position: 3,
                 title: 'Solving equations',
                 videoUrl: 'https://www.youtube.com/watch',
             });
+        });
+
+        it('positions first lesson in domain at 1', async () => {
+            lessonRepository.maximum!.mockResolvedValue(null);
+
+            const lesson = await service.add(Domain.ALGEBRA, { title: 'Title', videoUrl: 'https://www.youtube.com/watch' });
+
+            expect(lesson.position).toBe(1);
         });
     });
 

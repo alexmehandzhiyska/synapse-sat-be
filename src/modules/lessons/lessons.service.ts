@@ -66,11 +66,11 @@ export class LessonsService {
     }
 
     async add(domain: Domain, dto: CreateLessonDto): Promise<Lesson> {
-        const lessonCount = await this.lessonRepository.count({ where: { domain } });
+        const highestPosition = await this.lessonRepository.maximum('position', { domain });
 
         const lesson = this.lessonRepository.create({
             domain,
-            position: lessonCount + 1,
+            position: (highestPosition ?? 0) + 1,
             title: dto.title,
             videoUrl: dto.videoUrl,
         });

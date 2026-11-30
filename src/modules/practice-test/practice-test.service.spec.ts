@@ -33,6 +33,7 @@ const createMockRepository = (): MockRepository => ({
     create: jest.fn((data) => data),
     save: jest.fn(async (entity) => entity),
     count: jest.fn(),
+    maximum: jest.fn(),
     delete: jest.fn(),
 });
 
@@ -244,9 +245,9 @@ describe('PracticeTestService', () => {
             ).rejects.toBeInstanceOf(NotFoundException);
         });
 
-        it('positions the question after the existing ones and copies the module\'s section', async () => {
+        it('positions the question after the highest existing position and copies the module\'s section', async () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
-            questionRepository.count!.mockResolvedValue(2);
+            questionRepository.maximum!.mockResolvedValue(2);
 
             const question = await service.createQuestion('module-1', {
                 domain: Domain.ALGEBRA,
@@ -254,6 +255,7 @@ describe('PracticeTestService', () => {
                 answerChoices: [{ label: 'A', content: '4', isCorrect: true }],
             } as any);
 
+            expect(questionRepository.maximum).toHaveBeenCalledWith('position', { moduleId: 'module-1' });
             expect(question).toMatchObject({
                 moduleId: 'module-1',
                 section: Section.MATH,
@@ -264,7 +266,7 @@ describe('PracticeTestService', () => {
 
         it('does not set a difficulty when the DTO omits it', async () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
-            questionRepository.count!.mockResolvedValue(0);
+            questionRepository.maximum!.mockResolvedValue(null);
 
             const question = await service.createQuestion('module-1', {
                 domain: Domain.ALGEBRA,
@@ -277,7 +279,7 @@ describe('PracticeTestService', () => {
 
         it('sets the provided difficulty', async () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
-            questionRepository.count!.mockResolvedValue(0);
+            questionRepository.maximum!.mockResolvedValue(null);
 
             const question = await service.createQuestion('module-1', {
                 domain: Domain.ALGEBRA,

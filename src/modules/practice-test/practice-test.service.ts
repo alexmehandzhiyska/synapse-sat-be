@@ -280,7 +280,7 @@ export class PracticeTestService {
             throw new NotFoundException(`Module ${moduleId} not found.`);
         }
 
-        const questionCount = await this.questionRepository.count({ where: { moduleId } });
+        const highestPosition = await this.questionRepository.maximum('position', { moduleId });
 
         const question = this.questionRepository.create({
             moduleId,
@@ -289,7 +289,7 @@ export class PracticeTestService {
             ...(createQuestionDto.difficulty && { difficulty: createQuestionDto.difficulty }),
             passage: createQuestionDto.passage ?? null,
             prompt: createQuestionDto.prompt,
-            position: questionCount + 1,
+            position: (highestPosition ?? 0) + 1,
             answerChoices: createQuestionDto.answerChoices,
         });
 
