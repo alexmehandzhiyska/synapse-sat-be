@@ -12,7 +12,7 @@ import { UpsertAnswerDto } from './dto/upsert-answer.dto';
 import { TestAttempt } from './entities/test-attempt.entity';
 import { UserAnswer } from './entities/user-answer.entity';
 import { getAttemptModules, getRouteForModule1, isAdaptiveTest } from './utils/attempt-modules';
-import { buildScoreDistribution, ScoreDistribution } from './utils/score-distribution';
+import { buildScoreDistribution, CHECK_IN_RANGE, FULL_TEST_RANGE, ScoreDistribution } from './utils/score-distribution';
 import { buildScoreReport, scoreModule, ScoreReport } from './utils/score-test';
 
 @Injectable()
@@ -229,7 +229,9 @@ export class TestAttemptService {
             testAttempt.moduleRoutes,
         ).totalScaled;
 
-        return buildScoreDistribution(scores, userScore);
+        const range = test.type === TestType.CHECK_IN ? CHECK_IN_RANGE : FULL_TEST_RANGE;
+
+        return buildScoreDistribution(scores, userScore, range);
     }
 
     // Domain accuracy from completed diagnostic, used to sequence lessons from weakest domain first.

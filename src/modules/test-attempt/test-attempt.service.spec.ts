@@ -335,7 +335,7 @@ describe('TestAttemptService', () => {
                 completedAt: null,
                 answers: [],
             });
-            
+
             practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest());
 
             await expect(service.advanceModule('attempt-1', 'user-1')).rejects.toBeInstanceOf(BadRequestException);
@@ -564,6 +564,31 @@ describe('TestAttemptService', () => {
             expect(result.totalAttempts).toBe(1);
             expect(result.yourScore).toBe(1000);
             expect(result.percentile).toBe(0);
+        });
+
+        it('uses 200-800 buckets for check-in test', async () => {
+            const attempt = { id: 'attempt-1', userId: 'user-1', testId: 'test-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), moduleRoutes: {}, answers: [] };
+            
+            testAttemptRepository.findOne!.mockResolvedValue(attempt);
+            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest(TestType.CHECK_IN));
+            testAttemptRepository.find!.mockResolvedValue([attempt]);
+
+            const result = await service.getScoreDistribution('attempt-1', 'user-1');
+
+            expect(result.buckets[0].bucketStart).toBe(200);
+            expect(result.buckets.at(-1)!.bucketEnd).toBe(800);
+        });
+
+        it('uses 400-1600 buckets for full test', async () => {
+            const attempt = { id: 'attempt-1', userId: 'user-1', testId: 'test-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), moduleRoutes: {}, answers: [] };
+            testAttemptRepository.findOne!.mockResolvedValue(attempt);
+            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest(TestType.STANDARD));
+            testAttemptRepository.find!.mockResolvedValue([attempt]);
+
+            const result = await service.getScoreDistribution('attempt-1', 'user-1');
+
+            expect(result.buckets[0].bucketStart).toBe(400);
+            expect(result.buckets.at(-1)!.bucketEnd).toBe(1600);
         });
     });
 

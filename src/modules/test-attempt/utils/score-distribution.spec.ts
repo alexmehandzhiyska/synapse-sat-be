@@ -1,4 +1,4 @@
-import { buildScoreDistribution } from './score-distribution';
+import { buildScoreDistribution, CHECK_IN_RANGE } from './score-distribution';
 
 const countFor = (scores: number[], bucketStart: number): number => buildScoreDistribution(scores, scores[0]).buckets.find((bucket) => bucket.bucketStart === bucketStart)!.count;
 
@@ -30,6 +30,15 @@ describe('buildScoreDistribution', () => {
         it('puts scores below 400 into the first bucket', () => {
             // Single-section tests can score as low as 200
             expect(countFor([200], 400)).toBe(1);
+        });
+
+        it('splits check-in range into 200-800 buckets', () => {
+            const { buckets } = buildScoreDistribution([500], 500, CHECK_IN_RANGE);
+
+            expect(buckets).toHaveLength(12);
+            expect(buckets[0]).toEqual({ bucketStart: 200, bucketEnd: 250, count: 0 });
+            expect(buckets[6]).toEqual({ bucketStart: 500, bucketEnd: 550, count: 1 });
+            expect(buckets[11]).toEqual({ bucketStart: 750, bucketEnd: 800, count: 0 });
         });
     });
 
