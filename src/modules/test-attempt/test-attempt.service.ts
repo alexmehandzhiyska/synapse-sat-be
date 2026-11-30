@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, IsNull, Not, Repository } from 'typeorm';
 
@@ -120,7 +120,7 @@ export class TestAttemptService {
         dto: UpsertAnswerDto,
         userId: string,
     ): Promise<void> {
-        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
+        const testAttempt = await this.getActiveAttempt(attemptId, userId);
 
         let answer = await this.userAnswerRepository.findOne({
             where: { testAttemptId: attemptId, questionId },
@@ -143,7 +143,7 @@ export class TestAttemptService {
     }
 
     async advanceModule(attemptId: string, userId: string) {
-        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
+        const testAttempt = await this.getActiveAttempt(attemptId, userId);
 
         const test = await this.practiceTestRepository.findOneOrFail({
             where: { id: testAttempt.testId },
@@ -170,7 +170,7 @@ export class TestAttemptService {
     }
 
     async updateTimeRemaining(attemptId: string, dto: UpdateTimeRemainingDto, userId: string): Promise<void> {
-        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
+        const testAttempt = await this.getActiveAttempt(attemptId, userId);
 
         testAttempt.moduleSecondsRemaining = dto.secondsRemaining;
         await this.testAttemptRepository.save(testAttempt);
@@ -274,6 +274,16 @@ export class TestAttemptService {
 
         if (!testAttempt || testAttempt.userId !== userId) {
             throw new NotFoundException(`Test attempt ${attemptId} not found.`);
+        }
+
+        return testAttempt;
+    }
+
+    private async getActiveAttempt(attemptId: string, userId: string): Promise<TestAttempt> {
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
+
+        if (testAttempt.completedAt) {
+            throw new ConflictException('This test has already been submitted.');
         }
 
         return testAttempt;

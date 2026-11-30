@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -288,6 +288,13 @@ describe('TestAttemptService', () => {
             expect(savedAnswer.selectedChoiceId).toBeNull();
             expect(savedAnswer.answeredAt).toBeUndefined();
         });
+
+        it('rejects submitted attempt', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), answers: [] });
+
+            await expect(service.upsertAnswer('attempt-1', 'question-1', { selectedChoiceId: 'choice-1' } as any, 'user-1')).rejects.toBeInstanceOf(ConflictException);
+            expect(userAnswerRepository.save).not.toHaveBeenCalled();
+        });
     });
 
     describe('advanceModule', () => {
@@ -381,6 +388,13 @@ describe('TestAttemptService', () => {
 
             expect(testAttemptRepository.save).toHaveBeenCalledWith(expect.objectContaining({ moduleRoutes: {} }));
         });
+
+        it('rejects submitted attempt', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), answers: [] });
+
+            await expect(service.advanceModule('attempt-1', 'user-1')).rejects.toBeInstanceOf(ConflictException);
+            expect(testAttemptRepository.save).not.toHaveBeenCalled();
+        });
     });
 
     describe('updateTimeRemaining', () => {
@@ -406,6 +420,13 @@ describe('TestAttemptService', () => {
             expect(testAttemptRepository.save).toHaveBeenCalledWith(
                 expect.objectContaining({ id: 'attempt-1', moduleSecondsRemaining: 120 }),
             );
+        });
+
+        it('rejects submitted attempt', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), answers: [] });
+
+            await expect(service.updateTimeRemaining('attempt-1', { secondsRemaining: 120 }, 'user-1')).rejects.toBeInstanceOf(ConflictException);
+            expect(testAttemptRepository.save).not.toHaveBeenCalled();
         });
     });
 
