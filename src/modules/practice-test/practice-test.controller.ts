@@ -59,4 +59,10 @@ export class PracticeTestController {
     updateQuestion(@Param('questionId') questionId: string, @Body() updateQuestionDto: UpdateQuestionDto) {
         return this.practiceTestService.updateQuestion(questionId, updateQuestionDto);
     }
+
+    @UseGuards(TeacherGuard)
+    @Delete('questions/:questionId')
+    deleteQuestion(@Param('questionId') questionId: string) {
+        return this.practiceTestService.deleteQuestion(questionId);
+    }
 }

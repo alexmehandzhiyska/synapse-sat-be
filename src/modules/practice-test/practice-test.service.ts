@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { In, MoreThan, Not, Repository } from 'typeorm';
 
 import { UserAnswer } from '../test-attempt/entities/user-answer.entity';
 import { SECTION_ORDER } from './constants/practice-test.constants';
@@ -334,6 +334,25 @@ export class PracticeTestService {
         }
 
         return question;
+    }
+
+    async deleteQuestion(questionId: string): Promise<void> {
+        const question = await this.questionRepository.findOne({ where: { id: questionId } });
+
+        if (!question) {
+            throw new NotFoundException(`Question ${questionId} not found.`);
+        }
+
+        // Close the gap so the module's positions stay 1..n and the next added question doesn't reuse a position
+        await this.questionRepository.manager.transaction(async (manager) => {
+            await manager.delete(Question, { id: questionId });
+            await manager.decrement(
+                Question,
+                { moduleId: question.moduleId, position: MoreThan(question.position) },
+                'position',
+                1,
+            );
+        });
     }
 
     private sortSections(sections: Section[]): void {
