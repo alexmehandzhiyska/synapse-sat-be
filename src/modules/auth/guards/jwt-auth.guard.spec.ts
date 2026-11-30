@@ -1,8 +1,9 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { Repository } from 'typeorm';
 
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { UserRole } from '../entities/user.entity';
+import { User, UserRole } from '../entities/user.entity';
 import { JwtStrategy } from '../strategies/jwt.strategy';
 
 const SECRET = 'test-secret';
@@ -23,7 +24,10 @@ describe('JwtAuthGuard', () => {
 
     beforeAll(() => {
         process.env.JWT_ACCESS_SECRET = SECRET;
-        new JwtStrategy();
+        const userRepository = {
+            findOne: jest.fn().mockResolvedValue({ id: 'user-1', email: 'pencho@test.com', role: UserRole.STUDENT, isActive: true }),
+        };
+        new JwtStrategy(userRepository as unknown as Repository<User>);
     });
 
     beforeEach(() => {

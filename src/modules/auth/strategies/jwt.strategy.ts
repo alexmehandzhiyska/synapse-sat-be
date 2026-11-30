@@ -1,9 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
+import { InjectRepository } from '@nestjs/typeorm';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { Repository } from 'typeorm';
 
 import { RequestUser } from '../interfaces/authenticated-request.interface';
-import { UserRole } from '../entities/user.entity';
+import { User, UserRole } from '../entities/user.entity';
 
 export interface JwtPayload {
     sub: string;
@@ -13,7 +15,10 @@ export interface JwtPayload {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-    constructor() {
+    constructor(
+        @InjectRepository(User)
+        private readonly userRepository: Repository<User>,
+    ) {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
@@ -21,7 +26,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         });
     }
 
-    validate(payload: JwtPayload): RequestUser {
-        return { userId: payload.sub, email: payload.email, role: payload.role };
+    // Read the user on every request so deactivations and role changes apply right away
+    async validate(payload: JwtPayload): Promise<RequestUser> {
+        const user = await this.userRepository.findOne({
+            where: { id: payload.sub },
+            select: { id: true, email: true, role: true, isActive: true },
+        });
+
+        if (!user?.isActive) {
+            throw new UnauthorizedException('This account has been deactivated.');
+        }
+
+        return { userId: user.id, email: user.email, role: user.role };
     }
 }
