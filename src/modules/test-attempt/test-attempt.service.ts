@@ -35,7 +35,7 @@ export class TestAttemptService {
     ) { }
 
     async getOne(attemptId: string, userId: string) {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
         return this.toAttemptResponse(testAttempt);
     }
 
@@ -120,7 +120,7 @@ export class TestAttemptService {
         dto: UpsertAnswerDto,
         userId: string,
     ): Promise<void> {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
 
         let answer = await this.userAnswerRepository.findOne({
             where: { testAttemptId: attemptId, questionId },
@@ -143,7 +143,7 @@ export class TestAttemptService {
     }
 
     async advanceModule(attemptId: string, userId: string) {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
 
         const test = await this.practiceTestRepository.findOneOrFail({
             where: { id: testAttempt.testId },
@@ -170,14 +170,14 @@ export class TestAttemptService {
     }
 
     async updateTimeRemaining(attemptId: string, dto: UpdateTimeRemainingDto, userId: string): Promise<void> {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
 
         testAttempt.moduleSecondsRemaining = dto.secondsRemaining;
         await this.testAttemptRepository.save(testAttempt);
     }
 
     async submit(attemptId: string, userId: string) {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
 
         if (!testAttempt.completedAt) {
             testAttempt.completedAt = new Date();
@@ -188,7 +188,7 @@ export class TestAttemptService {
     }
 
     async getScore(attemptId: string, userId: string): Promise<ScoreReport> {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getSubmittedAttempt(attemptId, userId);
 
         const test = await this.practiceTestRepository.findOneOrFail({
             where: { id: testAttempt.testId },
@@ -199,7 +199,7 @@ export class TestAttemptService {
     }
 
     async getScoreDistribution(attemptId: string, userId: string): Promise<ScoreDistribution> {
-        const testAttempt = await this.getOwnedAttemptOrThrow(attemptId, userId);
+        const testAttempt = await this.getSubmittedAttempt(attemptId, userId);
 
         const test = await this.practiceTestRepository.findOneOrFail({
             where: { id: testAttempt.testId },
@@ -266,7 +266,7 @@ export class TestAttemptService {
         return new Set(attempts.map((attempt) => attempt.testId));
     }
 
-    private async getOwnedAttemptOrThrow(attemptId: string, userId: string): Promise<TestAttempt> {
+    private async getOwnedAttempt(attemptId: string, userId: string): Promise<TestAttempt> {
         const testAttempt = await this.testAttemptRepository.findOne({
             where: { id: attemptId },
             relations: { answers: true },
@@ -274,6 +274,16 @@ export class TestAttemptService {
 
         if (!testAttempt || testAttempt.userId !== userId) {
             throw new NotFoundException(`Test attempt ${attemptId} not found.`);
+        }
+
+        return testAttempt;
+    }
+
+    private async getSubmittedAttempt(attemptId: string, userId: string): Promise<TestAttempt> {
+        const testAttempt = await this.getOwnedAttempt(attemptId, userId);
+
+        if (!testAttempt.completedAt) {
+            throw new ForbiddenException('Submit the test to see your score report.');
         }
 
         return testAttempt;

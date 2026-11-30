@@ -457,11 +457,19 @@ describe('TestAttemptService', () => {
             await expect(service.getScore('attempt-1', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
         });
 
+        it('rejects unsubmitted attempt', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', completedAt: null, answers: [] });
+
+            await expect(service.getScore('attempt-1', 'user-1')).rejects.toBeInstanceOf(ForbiddenException);
+            expect(practiceTestRepository.findOneOrFail).not.toHaveBeenCalled();
+        });
+
         it('scores the attempt against the test, section by section', async () => {
             testAttemptRepository.findOne!.mockResolvedValue({
                 id: 'attempt-1',
                 userId: 'user-1',
                 testId: 'test-1',
+                completedAt: new Date('2024-01-01T00:00:00.000Z'),
                 moduleRoutes: {},
                 answers: [
                     { questionId: 'q1', selectedChoiceId: 'q1-correct' },
@@ -490,11 +498,19 @@ describe('TestAttemptService', () => {
             );
         });
 
+        it('rejects unsubmitted attempt', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', completedAt: null, answers: [] });
+
+            await expect(service.getScoreDistribution('attempt-1', 'user-1')).rejects.toBeInstanceOf(ForbiddenException);
+            expect(testAttemptRepository.find).not.toHaveBeenCalled();
+        });
+
         it('builds the distribution from every completed attempt on the test', async () => {
             const attempt = {
                 id: 'attempt-1',
                 userId: 'user-1',
                 testId: 'test-1',
+                completedAt: new Date('2024-01-01T00:00:00.000Z'),
                 moduleRoutes: {},
                 answers: [
                     { questionId: 'q1', selectedChoiceId: 'q1-correct' },
