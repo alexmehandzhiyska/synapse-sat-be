@@ -167,18 +167,6 @@ const readingWritingModule1: SeedQuestion[] = [
         ],
     },
     {
-        domain: Domain.INFORMATION_AND_IDEAS,
-        passage: 'The documentary avoids narration entirely, letting interview footage and archival images carry the story on their own.',
-        prompt: 'Which choice best states the main idea of the text?',
-        difficulty: Difficulty.EASY,
-        choices: [
-            ['A', 'The documentary tells its story without a narrator.', true],
-            ['B', 'The documentary has no interviews.', false],
-            ['C', 'The documentary was poorly reviewed.', false],
-            ['D', 'The documentary uses only archival images.', false],
-        ],
-    },
-    {
         domain: Domain.CRAFT_AND_STRUCTURE,
         passage: "The critic dismissed the novel's ending as contrived, arguing that it resolved every conflict too neatly.",
         prompt: 'As used in the text, "contrived" most nearly means',
