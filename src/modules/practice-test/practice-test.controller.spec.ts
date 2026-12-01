@@ -20,7 +20,7 @@ const guardsFor = (method: keyof PracticeTestController) => Reflect.getMetadata(
 
 describe('PracticeTestController', () => {
     let controller: PracticeTestController;
-    let practiceTestService: Record<'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'update' | 'remove' | 'createQuestion' | 'updateQuestion', jest.Mock>;
+    let practiceTestService: Record<'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'update' | 'remove' | 'createQuestion' | 'updateQuestion' | 'deleteQuestion', jest.Mock>;
 
     beforeEach(async () => {
         practiceTestService = {
@@ -33,6 +33,7 @@ describe('PracticeTestController', () => {
             remove: jest.fn().mockResolvedValue(undefined),
             createQuestion: jest.fn().mockResolvedValue('create-question-result'),
             updateQuestion: jest.fn().mockResolvedValue('update-question-result'),
+            deleteQuestion: jest.fn().mockResolvedValue(undefined),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -152,6 +153,14 @@ describe('PracticeTestController', () => {
 
             expect(practiceTestService.updateQuestion).toHaveBeenCalledWith('question-1', dto);
             expect(result).toBe('update-question-result');
+        });
+    });
+
+    describe('deleteQuestion', () => {
+        it('deletes question', async () => {
+            await controller.deleteQuestion('question-1');
+
+            expect(practiceTestService.deleteQuestion).toHaveBeenCalledWith('question-1');
         });
     });
 
