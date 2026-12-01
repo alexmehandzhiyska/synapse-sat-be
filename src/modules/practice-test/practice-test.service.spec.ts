@@ -254,6 +254,15 @@ describe('PracticeTestService', () => {
             });
         });
 
+        it('rejects adding question to test with attempts', async () => {
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, testId: 'test-1', test: { type: TestType.STANDARD, domain: null } } });
+            testAttemptRepository.count!.mockResolvedValue(1);
+
+            await expect(service.createQuestion('module-1', { domain: Domain.ALGEBRA, prompt: 'Prompt', answerChoices: [{ label: 'A', content: 'A', isCorrect: true }] } as any)).rejects.toBeInstanceOf(ConflictException);
+            expect(testAttemptRepository.count).toHaveBeenCalledWith({ where: { testId: 'test-1' } });
+            expect(questionRepository.save).not.toHaveBeenCalled();
+        });
+
         it('rejects question without correct answer', async () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.STANDARD, domain: null } } });
 

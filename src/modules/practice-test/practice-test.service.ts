@@ -275,6 +275,10 @@ export class PracticeTestService {
         this.assertDomainFitsTest(module.section.test, createQuestionDto.domain);
         this.assertOneCorrectAnswer(createQuestionDto.answerChoices);
 
+        if (await this.hasAttempts(module.section.testId)) {
+            throw new ConflictException("Students have already taken this test, so questions can't be added to it.");
+        }
+
         const highestPosition = await this.questionRepository.maximum('position', { moduleId });
 
         const question = this.questionRepository.create({
