@@ -8,7 +8,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export class UsersService {
     constructor(@InjectRepository(User) private readonly usersRepository: Repository<User>) {}
 
-    async findAll() {
+    async getAll() {
         const users = await this.usersRepository.find({ order: { createdAt: 'DESC' } });
 
         return users.map((user) => this.toUserResponse(user));

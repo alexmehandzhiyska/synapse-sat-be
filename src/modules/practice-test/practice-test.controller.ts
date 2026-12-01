@@ -22,14 +22,14 @@ export class PracticeTestController {
     }
 
     @Get()
-    findAll() {
-        return this.practiceTestService.findAll();
+    getAll() {
+        return this.practiceTestService.getAll();
     }
 
     @UseGuards(JwtAuthGuard)
     @Get('diagnostic')
-    findDiagnostic() {
-        return this.practiceTestService.findDiagnostic();
+    getDiagnostic() {
+        return this.practiceTestService.getDiagnostic();
     }
 
     @UseGuards(StudentGuard)
@@ -40,8 +40,8 @@ export class PracticeTestController {
 
     @UseGuards(JwtAuthGuard)
     @Get(':id')
-    findOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-        return this.practiceTestService.findOne(id, req.user.userId, req.user.role === UserRole.TEACHER);
+    getOne(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+        return this.practiceTestService.getOne(id, req.user.userId, req.user.role === UserRole.TEACHER);
     }
 
     @UseGuards(TeacherGuard)
@@ -52,8 +52,8 @@ export class PracticeTestController {
 
     @UseGuards(TeacherGuard)
     @Delete(':id')
-    remove(@Param('id') id: string) {
-        return this.practiceTestService.remove(id);
+    delete(@Param('id') id: string) {
+        return this.practiceTestService.delete(id);
     }
 
     @UseGuards(TeacherGuard)

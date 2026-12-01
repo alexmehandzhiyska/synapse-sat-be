@@ -64,11 +64,11 @@ describe('NotebookService', () => {
         service = module.get(NotebookService);
     });
 
-    describe('getByUser', () => {
+    describe('getAll', () => {
         it("returns the user's entries with answer choices sorted by label", async () => {
             notebookRepository.find!.mockResolvedValue([buildEntry()]);
 
-            const [entry] = await service.getByUser('user-1');
+            const [entry] = await service.getAll('user-1');
 
             expect(notebookRepository.find).toHaveBeenCalledWith({
                 where: { userId: 'user-1' },
@@ -149,23 +149,23 @@ describe('NotebookService', () => {
         });
     });
 
-    describe('remove', () => {
+    describe('delete', () => {
         it('throws NotFoundException when the entry does not exist', async () => {
             notebookRepository.findOne!.mockResolvedValue(null);
 
-            await expect(service.remove('user-1', 'missing-id')).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.delete('user-1', 'missing-id')).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('throws NotFoundException when the entry belongs to another user', async () => {
             notebookRepository.findOne!.mockResolvedValue({ ...buildEntry(), userId: 'other-user' });
 
-            await expect(service.remove('user-1', 'entry-1')).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.delete('user-1', 'entry-1')).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('deletes the entry when owned by the user', async () => {
             notebookRepository.findOne!.mockResolvedValue(buildEntry());
 
-            await service.remove('user-1', 'entry-1');
+            await service.delete('user-1', 'entry-1');
 
             expect(notebookRepository.delete).toHaveBeenCalledWith('entry-1');
         });

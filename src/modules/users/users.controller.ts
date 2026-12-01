@@ -10,8 +10,8 @@ export class UsersController {
     constructor(private readonly usersService: UsersService) {}
 
     @Get()
-    findAll() {
-        return this.usersService.findAll();
+    getAll() {
+        return this.usersService.getAll();
     }
 
     @Patch(':id')

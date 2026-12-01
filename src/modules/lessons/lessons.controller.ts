@@ -20,8 +20,8 @@ export class LessonsController {
 
     @UseGuards(TeacherGuard)
     @Post('domains/:domain')
-    add(@Param('domain', new ParseEnumPipe(Domain)) domain: Domain, @Body() dto: CreateLessonDto) {
-        return this.lessonsService.add(domain, dto);
+    create(@Param('domain', new ParseEnumPipe(Domain)) domain: Domain, @Body() dto: CreateLessonDto) {
+        return this.lessonsService.create(domain, dto);
     }
 
     @UseGuards(TeacherGuard)

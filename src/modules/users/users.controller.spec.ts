@@ -14,11 +14,11 @@ const request = {
 
 describe('UsersController', () => {
     let controller: UsersController;
-    let usersService: Record<'findAll' | 'update' | 'deactivate' | 'activate', jest.Mock>;
+    let usersService: Record<'getAll' | 'update' | 'deactivate' | 'activate', jest.Mock>;
 
     beforeEach(async () => {
         usersService = {
-            findAll: jest.fn().mockResolvedValue('find-all-result'),
+            getAll: jest.fn().mockResolvedValue('get-all-result'),
             update: jest.fn().mockResolvedValue('update-result'),
             deactivate: jest.fn().mockResolvedValue('deactivate-result'),
             activate: jest.fn().mockResolvedValue('activate-result'),
@@ -32,12 +32,12 @@ describe('UsersController', () => {
         controller = module.get(UsersController);
     });
 
-    describe('findAll', () => {
+    describe('getAll', () => {
         it('returns all users', async () => {
-            const result = await controller.findAll();
+            const result = await controller.getAll();
 
-            expect(usersService.findAll).toHaveBeenCalled();
-            expect(result).toBe('find-all-result');
+            expect(usersService.getAll).toHaveBeenCalled();
+            expect(result).toBe('get-all-result');
         });
     });
 

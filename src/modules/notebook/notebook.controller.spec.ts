@@ -14,14 +14,14 @@ const request = {
 
 describe('NotebookController', () => {
     let controller: NotebookController;
-    let notebookService: Record<'getByUser' | 'create' | 'update' | 'remove', jest.Mock>;
+    let notebookService: Record<'getAll' | 'create' | 'update' | 'delete', jest.Mock>;
 
     beforeEach(async () => {
         notebookService = {
-            getByUser: jest.fn().mockResolvedValue('get-by-user-result'),
+            getAll: jest.fn().mockResolvedValue('get-all-result'),
             create: jest.fn().mockResolvedValue('create-result'),
             update: jest.fn().mockResolvedValue('update-result'),
-            remove: jest.fn().mockResolvedValue('remove-result'),
+            delete: jest.fn().mockResolvedValue('delete-result'),
         };
 
         const module: TestingModule = await Test.createTestingModule({
@@ -32,12 +32,12 @@ describe('NotebookController', () => {
         controller = module.get(NotebookController);
     });
 
-    describe('getByUser', () => {
+    describe('getAll', () => {
         it('returns the entries of the authenticated user', async () => {
-            const result = await controller.getByUser(request);
+            const result = await controller.getAll(request);
 
-            expect(notebookService.getByUser).toHaveBeenCalledWith('user-1');
-            expect(result).toBe('get-by-user-result');
+            expect(notebookService.getAll).toHaveBeenCalledWith('user-1');
+            expect(result).toBe('get-all-result');
         });
     });
 
@@ -61,12 +61,12 @@ describe('NotebookController', () => {
         });
     });
 
-    describe('remove', () => {
+    describe('delete', () => {
         it('removes the entry of the authenticated user', async () => {
-            const result = await controller.remove('entry-1', request);
+            const result = await controller.delete('entry-1', request);
 
-            expect(notebookService.remove).toHaveBeenCalledWith('user-1', 'entry-1');
-            expect(result).toBe('remove-result');
+            expect(notebookService.delete).toHaveBeenCalledWith('user-1', 'entry-1');
+            expect(result).toBe('delete-result');
         });
     });
 

@@ -19,7 +19,7 @@ export class NotebookService {
         private readonly testAttemptRepository: Repository<TestAttempt>,
     ) {}
 
-    async getByUser(userId: string) {
+    async getAll(userId: string) {
         const entries = await this.notebookRepository.find({
             where: { userId },
             relations: { question: { answerChoices: true } },
@@ -81,7 +81,7 @@ export class NotebookService {
         return this.toResponse(entry);
     }
 
-    async remove(userId: string, id: string): Promise<void> {
+    async delete(userId: string, id: string): Promise<void> {
         await this.getOwnedEntry(id, userId);
         await this.notebookRepository.delete(id);
     }

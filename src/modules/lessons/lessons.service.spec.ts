@@ -81,11 +81,11 @@ describe('LessonsService', () => {
         });
     });
 
-    describe('add', () => {
+    describe('create', () => {
         it("positions new lesson after domain's highest position", async () => {
             lessonRepository.maximum!.mockResolvedValue(2);
 
-            const lesson = await service.add(Domain.ALGEBRA, {
+            const lesson = await service.create(Domain.ALGEBRA, {
                 title: 'Solving equations',
                 videoUrl: 'https://www.youtube.com/watch',
             });
@@ -102,7 +102,7 @@ describe('LessonsService', () => {
         it('positions first lesson in domain at 1', async () => {
             lessonRepository.maximum!.mockResolvedValue(null);
 
-            const lesson = await service.add(Domain.ALGEBRA, { title: 'Title', videoUrl: 'https://www.youtube.com/watch' });
+            const lesson = await service.create(Domain.ALGEBRA, { title: 'Title', videoUrl: 'https://www.youtube.com/watch' });
 
             expect(lesson.position).toBe(1);
         });

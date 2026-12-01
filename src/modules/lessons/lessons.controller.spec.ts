@@ -18,12 +18,12 @@ const guardsFor = (method: keyof LessonsController) => Reflect.getMetadata(GUARD
 
 describe('LessonsController', () => {
     let controller: LessonsController;
-    let lessonsService: Record<'getAll' | 'add' | 'update' | 'delete' | 'getProgress' | 'completeLesson', jest.Mock>;
+    let lessonsService: Record<'getAll' | 'create' | 'update' | 'delete' | 'getProgress' | 'completeLesson', jest.Mock>;
 
     beforeEach(async () => {
         lessonsService = {
             getAll: jest.fn().mockResolvedValue('get-all-result'),
-            add: jest.fn().mockResolvedValue('add-result'),
+            create: jest.fn().mockResolvedValue('create-result'),
             update: jest.fn().mockResolvedValue('update-result'),
             delete: jest.fn().mockResolvedValue('delete-result'),
             getProgress: jest.fn().mockResolvedValue('get-progress-result'),
@@ -47,13 +47,13 @@ describe('LessonsController', () => {
         });
     });
 
-    describe('add', () => {
+    describe('create', () => {
         it('adds a lesson to the given domain', async () => {
             const dto = { title: 'A lesson', videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
-            const result = await controller.add(Domain.ALGEBRA, dto);
+            const result = await controller.create(Domain.ALGEBRA, dto);
 
-            expect(lessonsService.add).toHaveBeenCalledWith(Domain.ALGEBRA, dto);
-            expect(result).toBe('add-result');
+            expect(lessonsService.create).toHaveBeenCalledWith(Domain.ALGEBRA, dto);
+            expect(result).toBe('create-result');
         });
     });
 
@@ -97,7 +97,7 @@ describe('LessonsController', () => {
     describe('guards', () => {
         it('restricts managing lessons to teachers', () => {
             expect(guardsFor('getAll')).toEqual([TeacherGuard]);
-            expect(guardsFor('add')).toEqual([TeacherGuard]);
+            expect(guardsFor('create')).toEqual([TeacherGuard]);
             expect(guardsFor('update')).toEqual([TeacherGuard]);
             expect(guardsFor('delete')).toEqual([TeacherGuard]);
         });

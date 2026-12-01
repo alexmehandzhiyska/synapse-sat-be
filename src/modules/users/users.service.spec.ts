@@ -47,11 +47,11 @@ describe('UsersService', () => {
         service = module.get(UsersService);
     });
 
-    describe('findAll', () => {
+    describe('getAll', () => {
         it('returns all users ordered by creation date, shaped as user responses', async () => {
             usersRepository.find!.mockResolvedValue([buildUser()]);
 
-            const result = await service.findAll();
+            const result = await service.getAll();
 
             expect(usersRepository.find).toHaveBeenCalledWith({ order: { createdAt: 'DESC' } });
             expect(result).toEqual([

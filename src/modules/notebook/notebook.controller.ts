@@ -12,8 +12,8 @@ export class NotebookController {
     constructor(private readonly notebookService: NotebookService) {}
 
     @Get()
-    getByUser(@Req() req: AuthenticatedRequest) {
-        return this.notebookService.getByUser(req.user.userId);
+    getAll(@Req() req: AuthenticatedRequest) {
+        return this.notebookService.getAll(req.user.userId);
     }
 
     @Post()
@@ -27,7 +27,7 @@ export class NotebookController {
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
-        return this.notebookService.remove(req.user.userId, id);
+    delete(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+        return this.notebookService.delete(req.user.userId, id);
     }
 }

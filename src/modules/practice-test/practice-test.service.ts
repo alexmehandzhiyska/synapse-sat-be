@@ -191,7 +191,7 @@ export class PracticeTestService {
         return correctChoice?.id === selectedChoiceId ? QuestionStatusFilter.CORRECT : QuestionStatusFilter.INCORRECT;
     }
 
-    async findAll(): Promise<PracticeTest[]> {
+    async getAll(): Promise<PracticeTest[]> {
         const tests = await this.practiceTestRepository.find({
             where: { type: Not(In([TestType.DIAGNOSTIC, TestType.CHECK_IN, TestType.CUSTOM])) },
             relations: { sections: { modules: true } },
@@ -209,7 +209,7 @@ export class PracticeTestService {
         return tests;
     }
 
-    async findDiagnostic(): Promise<PracticeTest> {
+    async getDiagnostic(): Promise<PracticeTest> {
         const test = await this.practiceTestRepository.findOne({
             where: { type: TestType.DIAGNOSTIC },
             order: { createdAt: 'DESC' },
@@ -222,7 +222,7 @@ export class PracticeTestService {
         return test;
     }
 
-    async findOne(id: string, userId: string, isTeacher: boolean) {
+    async getOne(id: string, userId: string, isTeacher: boolean) {
         const test = await this.getFullTest(id);
 
         if (test.type === TestType.CUSTOM && test.ownerId !== userId) {
@@ -407,7 +407,7 @@ export class PracticeTestService {
         return this.practiceTestRepository.save(test);
     }
 
-    async remove(id: string): Promise<void> {
+    async delete(id: string): Promise<void> {
         const test = await this.practiceTestRepository.findOne({ where: { id } });
 
         if (!test) {

@@ -114,32 +114,32 @@ describe('PracticeTestService', () => {
         });
     });
 
-    describe('findAll', () => {
+    describe('getAll', () => {
         it("sorts each test's sections with reading/writing before math", async () => {
             practiceTestRepository.find!.mockResolvedValue([{ id: 'test-1', sections: [{ name: Section.MATH }, { name: Section.READING_WRITING }] }]);
 
-            const [test] = await service.findAll();
+            const [test] = await service.getAll();
 
             expect(test.sections.map((section) => section.name)).toEqual([Section.READING_WRITING, Section.MATH]);
         });
     });
 
-    describe('findDiagnostic', () => {
+    describe('getDiagnostic', () => {
         it('throws NotFoundException when no diagnostic test exists', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(null);
 
-            await expect(service.findDiagnostic()).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.getDiagnostic()).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('returns the diagnostic test when one exists', async () => {
             const test = { id: 'diagnostic-1' };
             practiceTestRepository.findOne!.mockResolvedValue(test);
 
-            await expect(service.findDiagnostic()).resolves.toBe(test);
+            await expect(service.getDiagnostic()).resolves.toBe(test);
         });
     });
 
-    describe('findOne', () => {
+    describe('getOne', () => {
         const buildFullTest = () => ({
             id: 'test-1',
             title: 'Standard Test',
@@ -185,13 +185,13 @@ describe('PracticeTestService', () => {
         it('throws NotFoundException when the test does not exist', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(null);
 
-            await expect(service.findOne('missing-id', 'user-1', false)).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.getOne('missing-id', 'user-1', false)).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('hides answer correctness from students', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(buildFullTest());
 
-            const result = await service.findOne('test-1', 'user-1', false);
+            const result = await service.getOne('test-1', 'user-1', false);
 
             const [choice] = result.sections[0].modules[0].questions[0].answerChoices;
             expect(choice).not.toHaveProperty('isCorrect');
@@ -200,7 +200,7 @@ describe('PracticeTestService', () => {
         it('exposes answer correctness to teachers and sorts sections', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(buildFullTest());
 
-            const result = await service.findOne('test-1', 'user-1', true);
+            const result = await service.getOne('test-1', 'user-1', true);
 
             expect(result.sections.map((section) => section.name)).toEqual([Section.READING_WRITING, Section.MATH]);
             const [choice] = result.sections[0].modules[0].questions[0].answerChoices;
@@ -210,13 +210,13 @@ describe('PracticeTestService', () => {
         it("hides another student's packet", async () => {
             practiceTestRepository.findOne!.mockResolvedValue({ ...buildFullTest(), type: TestType.CUSTOM, ownerId: 'user-2' });
 
-            await expect(service.findOne('test-1', 'user-1', false)).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.getOne('test-1', 'user-1', false)).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('returns own packet', async () => {
             practiceTestRepository.findOne!.mockResolvedValue({ ...buildFullTest(), type: TestType.CUSTOM, ownerId: 'user-1' });
 
-            const result = await service.findOne('test-1', 'user-1', false);
+            const result = await service.getOne('test-1', 'user-1', false);
 
             expect(result.id).toBe('test-1');
         });
@@ -632,18 +632,18 @@ describe('PracticeTestService', () => {
         });
     });
 
-    describe('remove', () => {
+    describe('delete', () => {
         it('throws NotFoundException when the test does not exist', async () => {
             practiceTestRepository.findOne!.mockResolvedValue(null);
 
-            await expect(service.remove('missing-id')).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.delete('missing-id')).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('rejects deleting test with attempts', async () => {
             practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1' });
             testAttemptRepository.count!.mockResolvedValue(1);
 
-            await expect(service.remove('test-1')).rejects.toBeInstanceOf(ConflictException);
+            await expect(service.delete('test-1')).rejects.toBeInstanceOf(ConflictException);
             expect(testAttemptRepository.count).toHaveBeenCalledWith({ where: { testId: 'test-1' } });
             expect(practiceTestRepository.delete).not.toHaveBeenCalled();
         });
@@ -651,7 +651,7 @@ describe('PracticeTestService', () => {
         it('deletes the test when it exists', async () => {
             practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1' });
 
-            await service.remove('test-1');
+            await service.delete('test-1');
 
             expect(practiceTestRepository.delete).toHaveBeenCalledWith('test-1');
         });

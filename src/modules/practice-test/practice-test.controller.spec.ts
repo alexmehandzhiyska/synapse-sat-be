@@ -20,17 +20,17 @@ const guardsFor = (method: keyof PracticeTestController) => Reflect.getMetadata(
 
 describe('PracticeTestController', () => {
     let controller: PracticeTestController;
-    let practiceTestService: Record<'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'update' | 'remove' | 'createQuestion' | 'updateQuestion' | 'deleteQuestion', jest.Mock>;
+    let practiceTestService: Record<'create' | 'getAll' | 'getDiagnostic' | 'generateCustomPacket' | 'getOne' | 'update' | 'delete' | 'createQuestion' | 'updateQuestion' | 'deleteQuestion', jest.Mock>;
 
     beforeEach(async () => {
         practiceTestService = {
             create: jest.fn().mockResolvedValue('create-result'),
-            findAll: jest.fn().mockResolvedValue('find-all-result'),
-            findDiagnostic: jest.fn().mockResolvedValue('find-diagnostic-result'),
+            getAll: jest.fn().mockResolvedValue('get-all-result'),
+            getDiagnostic: jest.fn().mockResolvedValue('get-diagnostic-result'),
             generateCustomPacket: jest.fn().mockResolvedValue('generate-custom-packet-result'),
-            findOne: jest.fn().mockResolvedValue('find-one-result'),
+            getOne: jest.fn().mockResolvedValue('get-one-result'),
             update: jest.fn().mockResolvedValue('update-result'),
-            remove: jest.fn().mockResolvedValue(undefined),
+            delete: jest.fn().mockResolvedValue(undefined),
             createQuestion: jest.fn().mockResolvedValue('create-question-result'),
             updateQuestion: jest.fn().mockResolvedValue('update-question-result'),
             deleteQuestion: jest.fn().mockResolvedValue(undefined),
@@ -54,21 +54,21 @@ describe('PracticeTestController', () => {
         });
     });
 
-    describe('findAll', () => {
+    describe('getAll', () => {
         it('returns all practice tests', async () => {
-            const result = await controller.findAll();
+            const result = await controller.getAll();
 
-            expect(practiceTestService.findAll).toHaveBeenCalled();
-            expect(result).toBe('find-all-result');
+            expect(practiceTestService.getAll).toHaveBeenCalled();
+            expect(result).toBe('get-all-result');
         });
     });
 
-    describe('findDiagnostic', () => {
+    describe('getDiagnostic', () => {
         it('returns the diagnostic test', async () => {
-            const result = await controller.findDiagnostic();
+            const result = await controller.getDiagnostic();
 
-            expect(practiceTestService.findDiagnostic).toHaveBeenCalled();
-            expect(result).toBe('find-diagnostic-result');
+            expect(practiceTestService.getDiagnostic).toHaveBeenCalled();
+            expect(result).toBe('get-diagnostic-result');
         });
     });
 
@@ -89,24 +89,24 @@ describe('PracticeTestController', () => {
         });
     });
 
-    describe('findOne', () => {
+    describe('getOne', () => {
         it('includes correct answers for a teacher', async () => {
-            const result = await controller.findOne('test-1', buildRequest(UserRole.TEACHER));
+            const result = await controller.getOne('test-1', buildRequest(UserRole.TEACHER));
 
-            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', 'user-1', true);
-            expect(result).toBe('find-one-result');
+            expect(practiceTestService.getOne).toHaveBeenCalledWith('test-1', 'user-1', true);
+            expect(result).toBe('get-one-result');
         });
 
         it('hides correct answers from a student', async () => {
-            await controller.findOne('test-1', buildRequest(UserRole.STUDENT));
+            await controller.getOne('test-1', buildRequest(UserRole.STUDENT));
 
-            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', 'user-1', false);
+            expect(practiceTestService.getOne).toHaveBeenCalledWith('test-1', 'user-1', false);
         });
 
         it('hides correct answers from an admin', async () => {
-            await controller.findOne('test-1', buildRequest(UserRole.ADMIN));
+            await controller.getOne('test-1', buildRequest(UserRole.ADMIN));
 
-            expect(practiceTestService.findOne).toHaveBeenCalledWith('test-1', 'user-1', false);
+            expect(practiceTestService.getOne).toHaveBeenCalledWith('test-1', 'user-1', false);
         });
     });
 
@@ -120,11 +120,11 @@ describe('PracticeTestController', () => {
         });
     });
 
-    describe('remove', () => {
+    describe('delete', () => {
         it('removes the given practice test', async () => {
-            await controller.remove('test-1');
+            await controller.delete('test-1');
 
-            expect(practiceTestService.remove).toHaveBeenCalledWith('test-1');
+            expect(practiceTestService.delete).toHaveBeenCalledWith('test-1');
         });
     });
 
@@ -166,12 +166,12 @@ describe('PracticeTestController', () => {
 
     describe('guards', () => {
         it('leaves the list of practice tests public', () => {
-            expect(guardsFor('findAll')).toBeUndefined();
+            expect(guardsFor('getAll')).toBeUndefined();
         });
 
         it('requires valid token to view tests', () => {
-            expect(guardsFor('findDiagnostic')).toEqual([JwtAuthGuard]);
-            expect(guardsFor('findOne')).toEqual([JwtAuthGuard]);
+            expect(guardsFor('getDiagnostic')).toEqual([JwtAuthGuard]);
+            expect(guardsFor('getOne')).toEqual([JwtAuthGuard]);
         });
 
         it('restricts custom packets to students', () => {
@@ -181,7 +181,7 @@ describe('PracticeTestController', () => {
         it('restricts managing tests and questions to teachers', () => {
             expect(guardsFor('create')).toEqual([TeacherGuard]);
             expect(guardsFor('update')).toEqual([TeacherGuard]);
-            expect(guardsFor('remove')).toEqual([TeacherGuard]);
+            expect(guardsFor('delete')).toEqual([TeacherGuard]);
             expect(guardsFor('createQuestion')).toEqual([TeacherGuard]);
             expect(guardsFor('updateQuestion')).toEqual([TeacherGuard]);
             expect(guardsFor('deleteQuestion')).toEqual([TeacherGuard]);

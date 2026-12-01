@@ -55,7 +55,7 @@ export class LessonsService {
         return this.lessonRepository.find({ order: { position: 'ASC' } });
     }
 
-    async add(domain: Domain, dto: CreateLessonDto): Promise<Lesson> {
+    async create(domain: Domain, dto: CreateLessonDto): Promise<Lesson> {
         const highestPosition = await this.lessonRepository.maximum('position', { domain });
 
         const lesson = this.lessonRepository.create({
