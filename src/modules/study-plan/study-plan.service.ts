@@ -1,7 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
+import { TestType } from '../practice-test/enums/practice-test.enums';
+import { TestAttempt } from '../test-attempt/entities/test-attempt.entity';
 import { SAT_TEST_DATES } from './constants/study-plan.constants';
 import { UpsertStudyPlanDto } from './dto/upsert-study-plan.dto';
 import { StudyPlan } from './entities/study-plan.entity';
@@ -10,7 +12,10 @@ const getToday = () => new Date().toISOString().split('T')[0];
 
 @Injectable()
 export class StudyPlanService {
-    constructor(@InjectRepository(StudyPlan) private readonly studyPlanRepository: Repository<StudyPlan>) {}
+    constructor(
+        @InjectRepository(StudyPlan) private readonly studyPlanRepository: Repository<StudyPlan>,
+        @InjectRepository(TestAttempt) private readonly testAttemptRepository: Repository<TestAttempt>,
+    ) {}
 
     getTestDates() {
         const today = getToday();
@@ -37,6 +42,17 @@ export class StudyPlanService {
         let studyPlan = await this.studyPlanRepository.findOne({
             where: { userId },
         });
+
+        // The plan is built from the diagnostic score, so a new plan needs a finished diagnostic first
+        if (!studyPlan) {
+            const diagnosticCount = await this.testAttemptRepository.count({
+                where: { userId, completedAt: Not(IsNull()), test: { type: TestType.DIAGNOSTIC } },
+            });
+
+            if (diagnosticCount === 0) {
+                throw new ForbiddenException('Take the diagnostic test before setting up your study plan.');
+            }
+        }
 
         // A plan that has already started keeps its past start date - only a new one must be today or later
         const isNewStartDate = studyPlan?.prepStartDate !== upsertStudyPlanDto.prepStartDate;

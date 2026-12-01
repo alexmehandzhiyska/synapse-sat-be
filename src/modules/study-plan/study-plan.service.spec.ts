@@ -1,8 +1,10 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import { TestType } from '../practice-test/enums/practice-test.enums';
+import { TestAttempt } from '../test-attempt/entities/test-attempt.entity';
 import { StudyPlanService } from './study-plan.service';
 import { StudyPlan } from './entities/study-plan.entity';
 
@@ -10,6 +12,7 @@ type MockRepository = Partial<Record<keyof Repository<any>, jest.Mock>>;
 
 const createMockRepository = (): MockRepository => ({
     findOne: jest.fn(),
+    count: jest.fn(),
     create: jest.fn((data) => ({ ...data })),
     save: jest.fn(async (entity) => entity),
 });
@@ -17,12 +20,15 @@ const createMockRepository = (): MockRepository => ({
 describe('StudyPlanService', () => {
     let service: StudyPlanService;
     let studyPlanRepository: MockRepository;
+    let testAttemptRepository: MockRepository;
 
     beforeEach(async () => {
         studyPlanRepository = createMockRepository();
+        testAttemptRepository = createMockRepository();
+        testAttemptRepository.count!.mockResolvedValue(1);
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [StudyPlanService, { provide: getRepositoryToken(StudyPlan), useValue: studyPlanRepository }],
+            providers: [StudyPlanService, { provide: getRepositoryToken(StudyPlan), useValue: studyPlanRepository }, { provide: getRepositoryToken(TestAttempt), useValue: testAttemptRepository }],
         }).compile();
 
         service = module.get(StudyPlanService);
@@ -84,6 +90,15 @@ describe('StudyPlanService', () => {
             expect(result).toEqual({ goalScore: 1200, prepStartDate: '2026-01-01', testDate: '2026-09-12' });
         });
 
+        it('rejects new plan before diagnostic is taken', async () => {
+            studyPlanRepository.findOne!.mockResolvedValue(null);
+            testAttemptRepository.count!.mockResolvedValue(0);
+
+            await expect(service.upsert('user-1', { goalScore: 1200, prepStartDate: '2026-01-01', testDate: '2026-09-12' })).rejects.toBeInstanceOf(ForbiddenException);
+            expect(testAttemptRepository.count).toHaveBeenCalledWith({ where: { userId: 'user-1', completedAt: expect.anything(), test: { type: TestType.DIAGNOSTIC } } });
+            expect(studyPlanRepository.save).not.toHaveBeenCalled();
+        });
+
         it('overwrites an existing study plan', async () => {
             studyPlanRepository.findOne!.mockResolvedValue({
                 userId: 'user-1',
@@ -99,6 +114,7 @@ describe('StudyPlanService', () => {
             });
 
             expect(studyPlanRepository.create).not.toHaveBeenCalled();
+            expect(testAttemptRepository.count).not.toHaveBeenCalled();
             expect(result).toEqual({ goalScore: 1500, prepStartDate: '2026-01-01', testDate: '2026-12-05' });
         });
 
