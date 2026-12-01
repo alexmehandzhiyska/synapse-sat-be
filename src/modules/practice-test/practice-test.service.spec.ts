@@ -230,7 +230,7 @@ describe('PracticeTestService', () => {
                 service.createQuestion('missing-module', {
                     domain: Domain.ALGEBRA,
                     prompt: 'What is 2 + 2?',
-                    answerChoices: [],
+                    answerChoices: [{ label: 'A', content: 'A', isCorrect: true }],
                 } as any),
             ).rejects.toBeInstanceOf(NotFoundException);
         });
@@ -254,10 +254,33 @@ describe('PracticeTestService', () => {
             });
         });
 
+        it('rejects question without correct answer', async () => {
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.STANDARD, domain: null } } });
+
+            await expect(service.createQuestion('module-1', { domain: Domain.ALGEBRA, prompt: 'Prompt', answerChoices: [{ label: 'A', content: 'A', isCorrect: false }] } as any)).rejects.toBeInstanceOf(BadRequestException);
+            expect(questionRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('rejects question with several correct answers', async () => {
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.STANDARD, domain: null } } });
+
+            await expect(
+                service.createQuestion('module-1', {
+                    domain: Domain.ALGEBRA,
+                    prompt: 'Prompt',
+                    answerChoices: [
+                        { label: 'A', content: 'A', isCorrect: true },
+                        { label: 'B', content: 'B', isCorrect: true },
+                    ],
+                } as any),
+            ).rejects.toBeInstanceOf(BadRequestException);
+            expect(questionRepository.save).not.toHaveBeenCalled();
+        });
+
         it('rejects other domain in check-in test', async () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.CHECK_IN, domain: Domain.ALGEBRA } } });
 
-            await expect(service.createQuestion('module-1', { domain: Domain.GEOMETRY_AND_TRIGONOMETRY, prompt: 'Prompt', answerChoices: [] } as any)).rejects.toBeInstanceOf(BadRequestException);
+            await expect(service.createQuestion('module-1', { domain: Domain.GEOMETRY_AND_TRIGONOMETRY, prompt: 'Prompt', answerChoices: [{ label: 'A', content: 'A', isCorrect: true }] } as any)).rejects.toBeInstanceOf(BadRequestException);
             expect(questionRepository.save).not.toHaveBeenCalled();
         });
 
@@ -265,7 +288,7 @@ describe('PracticeTestService', () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.CHECK_IN, domain: Domain.ALGEBRA } } });
             questionRepository.maximum!.mockResolvedValue(null);
 
-            const question = await service.createQuestion('module-1', { domain: Domain.ALGEBRA, prompt: 'Prompt', answerChoices: [] } as any);
+            const question = await service.createQuestion('module-1', { domain: Domain.ALGEBRA, prompt: 'Prompt', answerChoices: [{ label: 'A', content: 'A', isCorrect: true }] } as any);
 
             expect(question).toMatchObject({ domain: Domain.ALGEBRA });
         });
@@ -277,7 +300,7 @@ describe('PracticeTestService', () => {
             const question = await service.createQuestion('module-1', {
                 domain: Domain.ALGEBRA,
                 prompt: 'What is 2 + 2?',
-                answerChoices: [],
+                answerChoices: [{ label: 'A', content: 'A', isCorrect: true }],
             } as any);
 
             expect(question).not.toHaveProperty('difficulty');
@@ -291,7 +314,7 @@ describe('PracticeTestService', () => {
                 domain: Domain.ALGEBRA,
                 prompt: 'What is 2 + 2?',
                 difficulty: Difficulty.HARD,
-                answerChoices: [],
+                answerChoices: [{ label: 'A', content: 'A', isCorrect: true }],
             } as any);
 
             expect(question.difficulty).toBe(Difficulty.HARD);
@@ -357,6 +380,30 @@ describe('PracticeTestService', () => {
             expect(result.answerChoices.map((choice) => choice.label)).toEqual(['A', 'B']);
             expect(result.answerChoices[0]).toMatchObject({ content: 'New A', isCorrect: true });
             expect(result.answerChoices[1]).toMatchObject({ content: 'New B', isCorrect: false });
+        });
+
+        it('rejects partial choice edit leaving two correct answers', async () => {
+            questionRepository.findOne!.mockResolvedValue(buildQuestion());
+
+            await expect(service.updateQuestion('question-1', { answerChoices: [{ id: 'choice-a', content: 'Old A', isCorrect: true }] } as any)).rejects.toBeInstanceOf(BadRequestException);
+            expect(questionRepository.save).not.toHaveBeenCalled();
+            expect(answerChoiceRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('rejects partial choice edit leaving no correct answer', async () => {
+            questionRepository.findOne!.mockResolvedValue(buildQuestion());
+
+            await expect(service.updateQuestion('question-1', { answerChoices: [{ id: 'choice-b', content: 'Old B', isCorrect: false }] } as any)).rejects.toBeInstanceOf(BadRequestException);
+            expect(questionRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('accepts partial choice edit keeping one correct answer', async () => {
+            questionRepository.findOne!.mockResolvedValue(buildQuestion());
+
+            const result = await service.updateQuestion('question-1', { answerChoices: [{ id: 'choice-a', content: 'A', isCorrect: false }] } as any);
+
+            expect(result.answerChoices[0]).toMatchObject({ content: 'A', isCorrect: false });
+            expect(answerChoiceRepository.save).toHaveBeenCalled();
         });
 
         it('rejects moving check-in question to other domain', async () => {

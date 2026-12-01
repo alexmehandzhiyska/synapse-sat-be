@@ -273,6 +273,7 @@ export class PracticeTestService {
         }
 
         this.assertDomainFitsTest(module.section.test, createQuestionDto.domain);
+        this.assertOneCorrectAnswer(createQuestionDto.answerChoices);
 
         const highestPosition = await this.questionRepository.maximum('position', { moduleId });
 
@@ -325,8 +326,6 @@ export class PracticeTestService {
             question.prompt = updateQuestionDto.prompt;
         }
 
-        await this.questionRepository.save(question);
-
         if (updateQuestionDto.answerChoices) {
             for (const choiceUpdate of updateQuestionDto.answerChoices) {
                 const choice = question.answerChoices.find((c) => c.id === choiceUpdate.id);
@@ -337,6 +336,12 @@ export class PracticeTestService {
                 }
             }
 
+            this.assertOneCorrectAnswer(question.answerChoices);
+        }
+
+        await this.questionRepository.save(question);
+
+        if (updateQuestionDto.answerChoices) {
             await this.answerChoiceRepository.save(question.answerChoices);
             question.answerChoices.sort((a, b) => a.label.localeCompare(b.label));
         }
@@ -364,6 +369,12 @@ export class PracticeTestService {
             await manager.delete(Question, { id: questionId });
             await manager.decrement(Question, { moduleId: question.moduleId, position: MoreThan(question.position) }, 'position', 1);
         });
+    }
+
+    private assertOneCorrectAnswer(answerChoices: { isCorrect: boolean }[]): void {
+        if (answerChoices.filter((choice) => choice.isCorrect).length !== 1) {
+            throw new BadRequestException('Exactly one answer choice must be marked correct.');
+        }
     }
 
     private assertDomainFitsTest(test: PracticeTest, domain: Domain): void {
