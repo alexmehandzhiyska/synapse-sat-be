@@ -240,57 +240,77 @@ describe('TestAttemptService', () => {
     });
 
     describe('upsertAnswer', () => {
+        beforeEach(() => {
+            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest());
+        });
+
         it('throws NotFoundException when the attempt is not owned by the user', async () => {
             testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'other-user', answers: [] });
 
-            await expect(service.upsertAnswer('attempt-1', 'question-1', {} as any, 'user-1')).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.upsertAnswer('attempt-1', 'q1', {} as any, 'user-1')).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('creates a new answer and marks it answered when a choice is selected', async () => {
-            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', answers: [] });
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', testId: 'test-1', currentModuleIndex: 0, moduleRoutes: {}, answers: [] });
             userAnswerRepository.findOne!.mockResolvedValue(null);
 
-            await service.upsertAnswer('attempt-1', 'question-1', { selectedChoiceId: 'choice-1' } as any, 'user-1');
+            await service.upsertAnswer('attempt-1', 'q1', { selectedChoiceId: 'choice-1' } as any, 'user-1');
 
             expect(userAnswerRepository.create).toHaveBeenCalledTimes(1);
             const savedAnswer = userAnswerRepository.save!.mock.calls[0][0];
-            expect(savedAnswer).toMatchObject({ testAttemptId: 'attempt-1', questionId: 'question-1' });
+            expect(savedAnswer).toMatchObject({ testAttemptId: 'attempt-1', questionId: 'q1' });
             expect(savedAnswer.selectedChoiceId).toBe('choice-1');
             expect(savedAnswer.answeredAt).toBeInstanceOf(Date);
         });
 
         it("updates an existing answer's selected choice", async () => {
-            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', answers: [] });
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', testId: 'test-1', currentModuleIndex: 0, moduleRoutes: {}, answers: [] });
             const existingAnswer = {
                 id: 'answer-1',
                 testAttemptId: 'attempt-1',
-                questionId: 'question-1',
+                questionId: 'q1',
                 selectedChoiceId: 'choice-old',
                 answeredAt: null,
             };
             userAnswerRepository.findOne!.mockResolvedValue(existingAnswer);
 
-            await service.upsertAnswer('attempt-1', 'question-1', { selectedChoiceId: 'choice-new' } as any, 'user-1');
+            await service.upsertAnswer('attempt-1', 'q1', { selectedChoiceId: 'choice-new' } as any, 'user-1');
 
             expect(userAnswerRepository.create).not.toHaveBeenCalled();
             expect(userAnswerRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 'answer-1', selectedChoiceId: 'choice-new' }));
         });
 
         it('clears the selection without setting answeredAt when no choice is provided', async () => {
-            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', answers: [] });
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', testId: 'test-1', currentModuleIndex: 0, moduleRoutes: {}, answers: [] });
             userAnswerRepository.findOne!.mockResolvedValue(null);
 
-            await service.upsertAnswer('attempt-1', 'question-1', {} as any, 'user-1');
+            await service.upsertAnswer('attempt-1', 'q1', {} as any, 'user-1');
 
             const savedAnswer = userAnswerRepository.save!.mock.calls[0][0];
             expect(savedAnswer.selectedChoiceId).toBeNull();
             expect(savedAnswer.answeredAt).toBeUndefined();
         });
 
+        it('rejects question outside current module', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', testId: 'test-1', currentModuleIndex: 0, moduleRoutes: {}, answers: [] });
+
+            await expect(service.upsertAnswer('attempt-1', 'q3', { selectedChoiceId: 'q3-correct' } as any, 'user-1')).rejects.toBeInstanceOf(BadRequestException);
+            expect(userAnswerRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('accepts question from later current module', async () => {
+            testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', testId: 'test-1', currentModuleIndex: 1, moduleRoutes: {}, answers: [] });
+            userAnswerRepository.findOne!.mockResolvedValue(null);
+
+            await service.upsertAnswer('attempt-1', 'q3', { selectedChoiceId: 'q3-correct' } as any, 'user-1');
+
+            expect(userAnswerRepository.save).toHaveBeenCalledWith(expect.objectContaining({ questionId: 'q3', selectedChoiceId: 'q3-correct' }));
+        });
+
         it('rejects submitted attempt', async () => {
             testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'user-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), answers: [] });
 
-            await expect(service.upsertAnswer('attempt-1', 'question-1', { selectedChoiceId: 'choice-1' } as any, 'user-1')).rejects.toBeInstanceOf(ConflictException);
+            await expect(service.upsertAnswer('attempt-1', 'q1', { selectedChoiceId: 'choice-1' } as any, 'user-1')).rejects.toBeInstanceOf(ConflictException);
             expect(userAnswerRepository.save).not.toHaveBeenCalled();
         });
     });

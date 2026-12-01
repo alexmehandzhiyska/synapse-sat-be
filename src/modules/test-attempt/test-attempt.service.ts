@@ -130,6 +130,17 @@ export class TestAttemptService {
     async upsertAnswer(attemptId: string, questionId: string, dto: UpsertAnswerDto, userId: string): Promise<void> {
         const testAttempt = await this.getActiveAttempt(attemptId, userId);
 
+        const test = await this.practiceTestRepository.findOneOrFail({
+            where: { id: testAttempt.testId },
+            relations: { sections: { modules: { questions: true } } },
+        });
+
+        const currentModule = getAttemptModules(test, testAttempt.moduleRoutes)[testAttempt.currentModuleIndex];
+
+        if (!currentModule.module.questions.some((question) => question.id === questionId)) {
+            throw new BadRequestException("This question isn't in your current module.");
+        }
+
         let answer = await this.userAnswerRepository.findOne({
             where: { testAttemptId: attemptId, questionId },
         });
