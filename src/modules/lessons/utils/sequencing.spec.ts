@@ -102,10 +102,10 @@ describe('pickRecommendedDomains', () => {
         expect([...result]).toEqual([Domain.ALGEBRA, Domain.ADVANCED_MATH]);
     });
 
-    it('falls back to every domain when none need work', () => {
+    it('recommends only first domain when none need work', () => {
         const result = pickRecommendedDomains(domains, estimateDays, 8, noneNeedWork);
 
-        expect([...result]).toEqual(domains);
+        expect([...result]).toEqual([Domain.ALGEBRA]);
     });
 
     it('always includes the first domain, even when it does not fit the budget', () => {

@@ -31,12 +31,16 @@ export function estimateDaysForDomain(lessonCount: number, hasCheckIn: boolean):
 // already at or above target.
 export function pickRecommendedDomains(orderedDomains: Domain[], estimateDays: (domain: Domain) => number, daysRemaining: number, needsWork: (domain: Domain) => boolean): Set<Domain> {
     const priorityDomains = orderedDomains.filter(needsWork);
-    const candidateDomains = priorityDomains.length > 0 ? priorityDomains : orderedDomains;
+
+    // Every domain already meets the goal - recommend only the one closest to falling below it
+    if (priorityDomains.length === 0) {
+        return new Set(orderedDomains.slice(0, 1));
+    }
 
     const recommendedDomains = new Set<Domain>();
     let remainingBudget = Math.max(0, daysRemaining);
 
-    for (const domain of candidateDomains) {
+    for (const domain of priorityDomains) {
         const cost = estimateDays(domain);
 
         if (recommendedDomains.size > 0 && cost > remainingBudget) {
