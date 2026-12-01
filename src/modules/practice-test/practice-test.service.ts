@@ -15,7 +15,7 @@ import { Module } from './entities/module.entity';
 import { PracticeTest } from './entities/practice-test.entity';
 import { Question } from './entities/question.entity';
 import { Section } from './entities/section.entity';
-import { ModuleVariant, QuestionStatusFilter, Section as SectionName, TestType } from './enums/practice-test.enums';
+import { Domain, ModuleVariant, QuestionStatusFilter, Section as SectionName, TestType } from './enums/practice-test.enums';
 import { toFullPracticeTestResponse } from './mappers/practice-test.mapper';
 import { getSectionForDomain } from './utils/domain-section';
 import { shuffle } from './utils/shuffle';
@@ -265,12 +265,14 @@ export class PracticeTestService {
     async createQuestion(moduleId: string, createQuestionDto: CreateQuestionDto): Promise<Question> {
         const module = await this.moduleRepository.findOne({
             where: { id: moduleId },
-            relations: { section: true },
+            relations: { section: { test: true } },
         });
 
         if (!module) {
             throw new NotFoundException(`Module ${moduleId} not found.`);
         }
+
+        this.assertDomainFitsTest(module.section.test, createQuestionDto.domain);
 
         const highestPosition = await this.questionRepository.maximum('position', { moduleId });
 
@@ -291,11 +293,15 @@ export class PracticeTestService {
     async updateQuestion(questionId: string, updateQuestionDto: UpdateQuestionDto): Promise<Question> {
         const question = await this.questionRepository.findOne({
             where: { id: questionId },
-            relations: { answerChoices: true, module: { section: true } },
+            relations: { answerChoices: true, module: { section: { test: true } } },
         });
 
         if (!question) {
             throw new NotFoundException(`Question ${questionId} not found.`);
+        }
+
+        if (updateQuestionDto.domain !== undefined) {
+            this.assertDomainFitsTest(question.module.section.test, updateQuestionDto.domain);
         }
 
         // Past score reports are computed from the current questions, so editing one would change results students already got
@@ -358,6 +364,12 @@ export class PracticeTestService {
             await manager.delete(Question, { id: questionId });
             await manager.decrement(Question, { moduleId: question.moduleId, position: MoreThan(question.position) }, 'position', 1);
         });
+    }
+
+    private assertDomainFitsTest(test: PracticeTest, domain: Domain): void {
+        if (test.type === TestType.CHECK_IN && domain !== test.domain) {
+            throw new BadRequestException('A check-in test can only have questions from its own domain.');
+        }
     }
 
     private async hasAttempts(testId: string): Promise<boolean> {

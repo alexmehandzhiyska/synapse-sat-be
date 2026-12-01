@@ -236,7 +236,7 @@ describe('PracticeTestService', () => {
         });
 
         it("positions the question after the highest existing position and copies the module's section", async () => {
-            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.STANDARD, domain: null } } });
             questionRepository.maximum!.mockResolvedValue(2);
 
             const question = await service.createQuestion('module-1', {
@@ -254,8 +254,24 @@ describe('PracticeTestService', () => {
             });
         });
 
+        it('rejects other domain in check-in test', async () => {
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.CHECK_IN, domain: Domain.ALGEBRA } } });
+
+            await expect(service.createQuestion('module-1', { domain: Domain.GEOMETRY_AND_TRIGONOMETRY, prompt: 'Prompt', answerChoices: [] } as any)).rejects.toBeInstanceOf(BadRequestException);
+            expect(questionRepository.save).not.toHaveBeenCalled();
+        });
+
+        it('accepts own domain in check-in test', async () => {
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.CHECK_IN, domain: Domain.ALGEBRA } } });
+            questionRepository.maximum!.mockResolvedValue(null);
+
+            const question = await service.createQuestion('module-1', { domain: Domain.ALGEBRA, prompt: 'Prompt', answerChoices: [] } as any);
+
+            expect(question).toMatchObject({ domain: Domain.ALGEBRA });
+        });
+
         it('does not set a difficulty when the DTO omits it', async () => {
-            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.STANDARD, domain: null } } });
             questionRepository.maximum!.mockResolvedValue(null);
 
             const question = await service.createQuestion('module-1', {
@@ -268,7 +284,7 @@ describe('PracticeTestService', () => {
         });
 
         it('sets the provided difficulty', async () => {
-            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
+            moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH, test: { type: TestType.STANDARD, domain: null } } });
             questionRepository.maximum!.mockResolvedValue(null);
 
             const question = await service.createQuestion('module-1', {
@@ -293,7 +309,7 @@ describe('PracticeTestService', () => {
                 { id: 'choice-a', label: 'A', content: 'Old A', isCorrect: false },
                 { id: 'choice-b', label: 'B', content: 'Old B', isCorrect: true },
             ],
-            module: { section: { testId: 'test-1' } },
+            module: { section: { testId: 'test-1', test: { type: TestType.STANDARD, domain: null } } },
         });
 
         it('throws NotFoundException when the question does not exist', async () => {
@@ -341,6 +357,13 @@ describe('PracticeTestService', () => {
             expect(result.answerChoices.map((choice) => choice.label)).toEqual(['A', 'B']);
             expect(result.answerChoices[0]).toMatchObject({ content: 'New A', isCorrect: true });
             expect(result.answerChoices[1]).toMatchObject({ content: 'New B', isCorrect: false });
+        });
+
+        it('rejects moving check-in question to other domain', async () => {
+            questionRepository.findOne!.mockResolvedValue({ ...buildQuestion(), module: { section: { testId: 'test-1', test: { type: TestType.CHECK_IN, domain: Domain.ALGEBRA } } } });
+
+            await expect(service.updateQuestion('question-1', { domain: Domain.ADVANCED_MATH })).rejects.toBeInstanceOf(BadRequestException);
+            expect(questionRepository.save).not.toHaveBeenCalled();
         });
 
         it('rejects editing question on test with attempts', async () => {
