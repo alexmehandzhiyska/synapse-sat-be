@@ -40,8 +40,6 @@ services:
       # Secrets — set these in the Render dashboard (never committed).
       - key: JWT_ACCESS_SECRET
         sync: false
-      - key: JWT_REFRESH_SECRET
-        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
