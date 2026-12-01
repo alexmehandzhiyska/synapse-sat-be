@@ -1,8 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { Question } from '../practice-test/entities/question.entity';
+import { TestAttempt } from '../test-attempt/entities/test-attempt.entity';
 import { CreateNotebookEntryDto } from './dto/create-notebook-entry.dto';
 import { UpdateNotebookEntryDto } from './dto/update-notebook-entry.dto';
 import { NotebookEntry } from './entities/notebook-entry.entity';
@@ -14,6 +15,8 @@ export class NotebookService {
         private readonly notebookRepository: Repository<NotebookEntry>,
         @InjectRepository(Question)
         private readonly questionRepository: Repository<Question>,
+        @InjectRepository(TestAttempt)
+        private readonly testAttemptRepository: Repository<TestAttempt>,
     ) {}
 
     async getByUser(userId: string) {
@@ -29,11 +32,20 @@ export class NotebookService {
     async create(userId: string, createNotebookEntryDto: CreateNotebookEntryDto) {
         const question = await this.questionRepository.findOne({
             where: { id: createNotebookEntryDto.questionId },
-            relations: { answerChoices: true },
+            relations: { answerChoices: true, module: { section: true } },
         });
 
         if (!question) {
             throw new NotFoundException(`Question ${createNotebookEntryDto.questionId} not found.`);
+        }
+
+        // Only add entry once test has been submitted; otherwise, the correct answer will be revealed before test was completed
+        const submittedAttemptCount = await this.testAttemptRepository.count({
+            where: { userId, testId: question.module.section.testId, completedAt: Not(IsNull()) },
+        });
+
+        if (submittedAttemptCount === 0) {
+            throw new ForbiddenException('Submit the test to add this question to your notebook.');
         }
 
         const existingEntry = await this.notebookRepository.findOne({
