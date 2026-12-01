@@ -10,13 +10,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { MailModule } from '../mail/mail.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([User]),
-    JwtModule.register({}),
-    PassportModule,
-    MailModule
-  ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy]
+    imports: [TypeOrmModule.forFeature([User]), JwtModule.register({}), PassportModule, MailModule],
+    controllers: [AuthController],
+    providers: [AuthService, JwtStrategy],
 })
 export class AuthModule {}

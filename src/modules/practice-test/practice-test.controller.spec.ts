@@ -20,10 +20,7 @@ const guardsFor = (method: keyof PracticeTestController) => Reflect.getMetadata(
 
 describe('PracticeTestController', () => {
     let controller: PracticeTestController;
-    let practiceTestService: Record<
-        'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'update' | 'remove' | 'createQuestion' | 'updateQuestion',
-        jest.Mock
-    >;
+    let practiceTestService: Record<'create' | 'findAll' | 'findDiagnostic' | 'generateCustomPacket' | 'findOne' | 'update' | 'remove' | 'createQuestion' | 'updateQuestion', jest.Mock>;
 
     beforeEach(async () => {
         practiceTestService = {
@@ -140,7 +137,7 @@ describe('PracticeTestController', () => {
                     { label: 'B', content: 'choice-b', isCorrect: false },
                 ],
             };
-            
+
             const result = await controller.createQuestion('module-1', dto);
 
             expect(practiceTestService.createQuestion).toHaveBeenCalledWith('module-1', dto);

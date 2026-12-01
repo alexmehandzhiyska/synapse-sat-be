@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddLessons1787680000000 implements MigrationInterface {
-    name = 'AddLessons1787680000000'
+    name = 'AddLessons1787680000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
@@ -33,5 +33,4 @@ export class AddLessons1787680000000 implements MigrationInterface {
         await queryRunner.query(`DROP TABLE "lessons"`);
         await queryRunner.query(`DROP TYPE "public"."lessons_domain_enum"`);
     }
-
 }

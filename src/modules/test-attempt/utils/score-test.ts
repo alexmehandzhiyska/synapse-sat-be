@@ -125,9 +125,7 @@ function computeScaledScore(correct: number, total: number): number {
 }
 
 export function scoreModule(module: Module, answers: AttemptAnswer[]): ModuleScore {
-    const questions = [...module.questions]
-        .sort((a, b) => a.position - b.position)
-        .map((question) => buildQuestionResult(question, answers));
+    const questions = [...module.questions].sort((a, b) => a.position - b.position).map((question) => buildQuestionResult(question, answers));
 
     return {
         position: module.position,
@@ -167,25 +165,16 @@ function getTotalWeight(questions: Question[]): number {
 
 // Highest weighted score possible: module 1 plus the heavier module 2 (the hard route)
 function getMaxSectionWeight(section: SectionEntity): number {
-    const module1Weight = getTotalWeight(
-        section.modules.filter((module) => module.position === 1).flatMap((module) => module.questions),
-    );
-    
-    // The highest weighted score possible in a section: module 1 plus the heavier module 2 
+    const module1Weight = getTotalWeight(section.modules.filter((module) => module.position === 1).flatMap((module) => module.questions));
+
+    // The highest weighted score possible in a section: module 1 plus the heavier module 2
     // (normally the hard one, but a teacher may not have filled it in yet or made a mistake)
-    const module2Weights = section.modules
-        .filter((module) => module.position === 2)
-        .map((module) => getTotalWeight(module.questions));
+    const module2Weights = section.modules.filter((module) => module.position === 2).map((module) => getTotalWeight(module.questions));
 
     return module1Weight + Math.max(...module2Weights);
 }
 
-function scoreSection(
-    section: SectionEntity,
-    modulesTaken: Module[],
-    answers: AttemptAnswer[],
-    isAdaptive: boolean,
-): SectionScore {
+function scoreSection(section: SectionEntity, modulesTaken: Module[], answers: AttemptAnswer[], isAdaptive: boolean): SectionScore {
     const modules = modulesTaken.map((module) => scoreModule(module, answers));
     const questions = modulesTaken.flatMap((module) => module.questions);
 
@@ -193,9 +182,7 @@ function scoreSection(
     const total = modules.reduce((sum, module) => sum + module.total, 0);
 
     const correctQuestions = questions.filter((question) => getQuestionStatus(question, answers) === 'correct');
-    const scaled = isAdaptive
-        ? computeScaledScore(getTotalWeight(correctQuestions), getMaxSectionWeight(section))
-        : computeScaledScore(raw, total);
+    const scaled = isAdaptive ? computeScaledScore(getTotalWeight(correctQuestions), getMaxSectionWeight(section)) : computeScaledScore(raw, total);
 
     return {
         name: section.name,
@@ -207,24 +194,15 @@ function scoreSection(
     };
 }
 
-export function buildScoreReport(
-    attemptId: string,
-    test: PracticeTest,
-    answers: AttemptAnswer[],
-    moduleRoutes: ModuleRoutes,
-): ScoreReport {
+export function buildScoreReport(attemptId: string, test: PracticeTest, answers: AttemptAnswer[], moduleRoutes: ModuleRoutes): ScoreReport {
     const attemptModules = getAttemptModules(test, moduleRoutes);
 
-    const sections = SECTION_ORDER.map((sectionName) =>
-        test.sections.find((section) => section.name === sectionName),
-    )
+    const sections = SECTION_ORDER.map((sectionName) => test.sections.find((section) => section.name === sectionName))
         .filter((section): section is SectionEntity => section != null)
         .map((section) =>
             scoreSection(
                 section,
-                attemptModules
-                    .filter((moduleWithSection) => moduleWithSection.sectionName === section.name)
-                    .map((moduleWithSection) => moduleWithSection.module),
+                attemptModules.filter((moduleWithSection) => moduleWithSection.sectionName === section.name).map((moduleWithSection) => moduleWithSection.module),
                 answers,
                 isAdaptiveTest(test),
             ),

@@ -15,7 +15,7 @@ const FIFTEEN_MINUTES = 15 * ONE_MINUTE;
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) { }
+    constructor(private readonly authService: AuthService) {}
 
     @Post('register')
     @Throttle({ default: { limit: 10, ttl: FIFTEEN_MINUTES } })

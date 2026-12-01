@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class RenameUsersColumnsToSnakeCase1787750000000 implements MigrationInterface {
-    name = 'RenameUsersColumnsToSnakeCase1787750000000'
+    name = 'RenameUsersColumnsToSnakeCase1787750000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "users" RENAME COLUMN "firstName" TO "first_name"`);

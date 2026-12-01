@@ -10,7 +10,7 @@ import { UpdateLessonDto } from './dto/update-lesson.dto';
 
 @Controller('lessons')
 export class LessonsController {
-    constructor(private readonly lessonsService: LessonsService) { }
+    constructor(private readonly lessonsService: LessonsService) {}
 
     @UseGuards(TeacherGuard)
     @Get()
@@ -20,10 +20,7 @@ export class LessonsController {
 
     @UseGuards(TeacherGuard)
     @Post('domains/:domain')
-    add(
-        @Param('domain', new ParseEnumPipe(Domain)) domain: Domain,
-        @Body() dto: CreateLessonDto,
-    ) {
+    add(@Param('domain', new ParseEnumPipe(Domain)) domain: Domain, @Body() dto: CreateLessonDto) {
         return this.lessonsService.add(domain, dto);
     }
 

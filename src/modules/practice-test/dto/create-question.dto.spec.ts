@@ -24,8 +24,7 @@ async function validatePayload(overrides: Record<string, unknown>) {
     return validate(instance);
 }
 
-const hasErrorFor = (errors: Awaited<ReturnType<typeof validate>>, property: string) =>
-    errors.some((error) => error.property === property);
+const hasErrorFor = (errors: Awaited<ReturnType<typeof validate>>, property: string) => errors.some((error) => error.property === property);
 
 const withChoice = (overrides: Record<string, unknown>) => [{ ...validChoices[0], ...overrides }, validChoices[1]];
 

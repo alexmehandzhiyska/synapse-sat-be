@@ -51,12 +51,7 @@ describe('AuthService', () => {
         mailService = { sendPasswordResetCode: jest.fn().mockResolvedValue(undefined) };
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                AuthService,
-                { provide: getRepositoryToken(User), useValue: usersRepository },
-                { provide: JwtService, useValue: jwtService },
-                { provide: MailService, useValue: mailService },
-            ],
+            providers: [AuthService, { provide: getRepositoryToken(User), useValue: usersRepository }, { provide: JwtService, useValue: jwtService }, { provide: MailService, useValue: mailService }],
         }).compile();
 
         service = module.get(AuthService);
@@ -126,18 +121,14 @@ describe('AuthService', () => {
         it('throws UnauthorizedException for an unknown email', async () => {
             usersRepository.findOne!.mockResolvedValue(null);
 
-            await expect(
-                service.login({ email: 'nobody@example.com', password: 'whatever' } as any),
-            ).rejects.toBeInstanceOf(UnauthorizedException);
+            await expect(service.login({ email: 'nobody@example.com', password: 'whatever' } as any)).rejects.toBeInstanceOf(UnauthorizedException);
         });
 
         it('throws UnauthorizedException for a wrong password', async () => {
             const passwordHash = await bcrypt.hash('asdasdasd1!', 10);
             usersRepository.findOne!.mockResolvedValue(buildUser({ passwordHash }));
 
-            await expect(
-                service.login({ email: 'pencho@test.com', password: 'asdasdasd2!' } as any),
-            ).rejects.toBeInstanceOf(UnauthorizedException);
+            await expect(service.login({ email: 'pencho@test.com', password: 'asdasdasd2!' } as any)).rejects.toBeInstanceOf(UnauthorizedException);
         });
 
         it('throws UnauthorizedException for a deactivated account', async () => {
@@ -156,9 +147,7 @@ describe('AuthService', () => {
             const passwordHash = await bcrypt.hash('asdasdasd1!', 10);
             usersRepository.findOne!.mockResolvedValue(buildUser({ passwordHash, isActive: false }));
 
-            await expect(
-                service.login({ email: 'pencho@test.com', password: 'asdasdasd2!' } as any),
-            ).rejects.toThrow('Invalid email or password.');
+            await expect(service.login({ email: 'pencho@test.com', password: 'asdasdasd2!' } as any)).rejects.toThrow('Invalid email or password.');
         });
     });
 
@@ -207,9 +196,7 @@ describe('AuthService', () => {
         it('succeeds with a valid, unexpired code', async () => {
             const resetCodeHash = await bcrypt.hash(code, 10);
 
-            usersRepository.findOne!.mockResolvedValue(
-                buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() + 60000) }),
-            );
+            usersRepository.findOne!.mockResolvedValue(buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() + 60000) }));
 
             await expect(service.verifyResetCode({ email: 'pencho@test.com', code })).resolves.toEqual({
                 success: true,
@@ -220,33 +207,23 @@ describe('AuthService', () => {
         it('throws BadRequestException for a wrong code', async () => {
             const resetCodeHash = await bcrypt.hash(code, 10);
 
-            usersRepository.findOne!.mockResolvedValue(
-                buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() + 60000) }),
-            );
+            usersRepository.findOne!.mockResolvedValue(buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() + 60000) }));
 
-            await expect(
-                service.verifyResetCode({ email: 'pencho@test.com', code: '000000' }),
-            ).rejects.toThrow('Invalid or expired verification code.');
+            await expect(service.verifyResetCode({ email: 'pencho@test.com', code: '000000' })).rejects.toThrow('Invalid or expired verification code.');
         });
 
         it('throws BadRequestException for an expired code', async () => {
             const resetCodeHash = await bcrypt.hash(code, 10);
 
-            usersRepository.findOne!.mockResolvedValue(
-                buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() - 1000) }),
-            );
+            usersRepository.findOne!.mockResolvedValue(buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() - 1000) }));
 
-            await expect(
-                service.verifyResetCode({ email: 'pencho@test.com', code }),
-            ).rejects.toBeInstanceOf(BadRequestException);
+            await expect(service.verifyResetCode({ email: 'pencho@test.com', code })).rejects.toBeInstanceOf(BadRequestException);
         });
 
         it('throws BadRequestException when there is no pending code', async () => {
             usersRepository.findOne!.mockResolvedValue(buildUser());
 
-            await expect(
-                service.verifyResetCode({ email: 'pencho@test.com', code }),
-            ).rejects.toBeInstanceOf(BadRequestException);
+            await expect(service.verifyResetCode({ email: 'pencho@test.com', code })).rejects.toBeInstanceOf(BadRequestException);
         });
     });
 
@@ -284,13 +261,9 @@ describe('AuthService', () => {
 
         it('throws BadRequestException for an expired code and does not touch the password', async () => {
             const resetCodeHash = await bcrypt.hash(code, 10);
-            usersRepository.findOne!.mockResolvedValue(
-                buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() - 1000) }),
-            );
+            usersRepository.findOne!.mockResolvedValue(buildUser({ resetCodeHash, resetCodeExpiresAt: new Date(Date.now() - 1000) }));
 
-            await expect(
-                service.resetPassword({ email: 'pencho@test.com', code, newPassword: 'asdasdasd2!' }),
-            ).rejects.toBeInstanceOf(BadRequestException);
+            await expect(service.resetPassword({ email: 'pencho@test.com', code, newPassword: 'asdasdasd2!' })).rejects.toBeInstanceOf(BadRequestException);
             expect(usersRepository.save).not.toHaveBeenCalled();
         });
     });

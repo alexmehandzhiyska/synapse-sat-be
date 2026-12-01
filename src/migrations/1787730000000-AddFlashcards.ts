@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddFlashcards1787730000000 implements MigrationInterface {
-    name = 'AddFlashcards1787730000000'
+    name = 'AddFlashcards1787730000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`

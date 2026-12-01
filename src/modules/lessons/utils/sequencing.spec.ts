@@ -1,11 +1,6 @@
 import { Domain } from '../../practice-test/enums/practice-test.enums';
 
-import {
-    computeDaysRemaining,
-    computeTargetAccuracy,
-    estimateDaysForDomain,
-    pickRecommendedDomains,
-} from './sequencing';
+import { computeDaysRemaining, computeTargetAccuracy, estimateDaysForDomain, pickRecommendedDomains } from './sequencing';
 
 describe('computeTargetAccuracy', () => {
     it('returns 0 for the minimum score of 400', () => {

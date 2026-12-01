@@ -6,8 +6,7 @@ import { DatabaseExceptionFilter } from './database-exception.filter';
 
 const host = {} as ArgumentsHost;
 
-const buildQueryError = (driverError: { code: string; detail?: string; constraint?: string }) =>
-    new QueryFailedError('query', [], Object.assign(new Error('Driver error'), driverError));
+const buildQueryError = (driverError: { code: string; detail?: string; constraint?: string }) => new QueryFailedError('query', [], Object.assign(new Error('Driver error'), driverError));
 
 describe('DatabaseExceptionFilter', () => {
     let filter: DatabaseExceptionFilter;

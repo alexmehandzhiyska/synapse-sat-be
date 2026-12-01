@@ -45,10 +45,7 @@ const buildModule = (position: number, questions: QuestionFixture[], variant: Mo
 
 const buildSection = (name: Section, modules: ReturnType<typeof buildModule>[]) => ({ name, modules });
 
-const buildTest = (
-    sections: ReturnType<typeof buildSection>[],
-    type: TestType = TestType.CHECK_IN,
-): PracticeTest => ({ type, sections }) as unknown as PracticeTest;
+const buildTest = (sections: ReturnType<typeof buildSection>[], type: TestType = TestType.CHECK_IN): PracticeTest => ({ type, sections }) as unknown as PracticeTest;
 
 const correct = (questionId: string) => ({ questionId, selectedChoiceId: `${questionId}-a` });
 const incorrect = (questionId: string) => ({ questionId, selectedChoiceId: `${questionId}-b` });
@@ -148,34 +145,18 @@ describe('buildScoreReport', () => {
                 { id: 'q1-a', label: 'A', isCorrect: true },
                 { id: 'q1-b', label: 'B', isCorrect: false },
             ];
-            const test = buildTest([
-                buildSection(Section.MATH, [
-                    buildModule(1, [{ id: 'q1', position: 1, domain: Domain.ALGEBRA, choices: unorderedChoices }]),
-                ]),
-            ]);
+            const test = buildTest([buildSection(Section.MATH, [buildModule(1, [{ id: 'q1', position: 1, domain: Domain.ALGEBRA, choices: unorderedChoices }])])]);
 
             const report = buildScoreReport('attempt-1', test, [], {});
 
-            expect(report.sections[0].modules[0].questions[0].answerChoices.map((choice) => choice.label)).toEqual([
-                'A',
-                'B',
-                'C',
-            ]);
-            expect(test.sections[0].modules[0].questions[0].answerChoices.map((choice) => choice.label)).toEqual([
-                'C',
-                'A',
-                'B',
-            ]);
+            expect(report.sections[0].modules[0].questions[0].answerChoices.map((choice) => choice.label)).toEqual(['A', 'B', 'C']);
+            expect(test.sections[0].modules[0].questions[0].answerChoices.map((choice) => choice.label)).toEqual(['C', 'A', 'B']);
         });
     });
 
     describe('module score', () => {
         it('counts correct, incorrect and omitted questions', () => {
-            const report = buildScoreReport('attempt-1', buildSingleSectionTest(4), [
-                correct('q1'),
-                correct('q2'),
-                incorrect('q3'),
-            ], {});
+            const report = buildScoreReport('attempt-1', buildSingleSectionTest(4), [correct('q1'), correct('q2'), incorrect('q3')], {});
 
             expect(report.sections[0].modules[0]).toMatchObject({
                 position: 1,
@@ -199,11 +180,7 @@ describe('buildScoreReport', () => {
 
             const report = buildScoreReport('attempt-1', test, [], {});
 
-            expect(report.sections[0].modules[0].questions.map((question) => question.id)).toEqual([
-                'q1',
-                'q2',
-                'q3',
-            ]);
+            expect(report.sections[0].modules[0].questions.map((question) => question.id)).toEqual(['q1', 'q2', 'q3']);
         });
     });
 
@@ -249,8 +226,7 @@ describe('buildScoreReport', () => {
     });
 
     describe('scaled score', () => {
-        const answerFirst = (count: number) =>
-            Array.from({ length: count }, (_, index) => correct(`q${index + 1}`));
+        const answerFirst = (count: number) => Array.from({ length: count }, (_, index) => correct(`q${index + 1}`));
 
         it('returns 200 when no questions are answered correctly', () => {
             const report = buildScoreReport('attempt-1', buildSingleSectionTest(4), [], {});
@@ -284,12 +260,7 @@ describe('buildScoreReport', () => {
         });
 
         it('returns 200 for a section with no questions', () => {
-            const report = buildScoreReport(
-                'attempt-1',
-                buildTest([buildSection(Section.MATH, [buildModule(1, [])])]),
-                [],
-                {},
-            );
+            const report = buildScoreReport('attempt-1', buildTest([buildSection(Section.MATH, [buildModule(1, [])])]), [], {});
 
             expect(report.sections[0]).toMatchObject({ raw: 0, total: 0, scaled: 200, domains: [] });
         });
@@ -366,16 +337,8 @@ describe('buildScoreReport', () => {
                 [
                     buildSection(Section.MATH, [
                         buildModule(1, [{ id: 'q1', position: 1, domain: Domain.ALGEBRA, difficulty: Difficulty.MEDIUM }]),
-                        buildModule(
-                            2,
-                            [{ id: 'e1', position: 1, domain: Domain.ALGEBRA, difficulty: Difficulty.EASY }],
-                            ModuleVariant.EASY,
-                        ),
-                        buildModule(
-                            2,
-                            [{ id: 'h1', position: 1, domain: Domain.ALGEBRA, difficulty: Difficulty.HARD }],
-                            ModuleVariant.HARD,
-                        ),
+                        buildModule(2, [{ id: 'e1', position: 1, domain: Domain.ALGEBRA, difficulty: Difficulty.EASY }], ModuleVariant.EASY),
+                        buildModule(2, [{ id: 'h1', position: 1, domain: Domain.ALGEBRA, difficulty: Difficulty.HARD }], ModuleVariant.HARD),
                     ]),
                 ],
                 type,

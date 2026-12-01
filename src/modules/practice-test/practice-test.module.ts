@@ -11,18 +11,8 @@ import { TestAttempt } from '../test-attempt/entities/test-attempt.entity';
 import { UserAnswer } from '../test-attempt/entities/user-answer.entity';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            PracticeTest,
-            PracticeTestModuleEntity,
-            Question,
-            AnswerChoice,
-            Section,
-            UserAnswer,
-            TestAttempt,
-        ]),
-    ],
+    imports: [TypeOrmModule.forFeature([PracticeTest, PracticeTestModuleEntity, Question, AnswerChoice, Section, UserAnswer, TestAttempt])],
     controllers: [PracticeTestController],
     providers: [PracticeTestService],
 })
-export class PracticeTestModule { }
+export class PracticeTestModule {}

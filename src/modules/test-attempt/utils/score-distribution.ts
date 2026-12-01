@@ -20,11 +20,7 @@ export interface ScoreDistribution {
     buckets: ScoreBucket[];
 }
 
-export function buildScoreDistribution(
-    scores: number[],
-    yourScore: number,
-    range: ScoreRange = FULL_TEST_RANGE,
-): ScoreDistribution {
+export function buildScoreDistribution(scores: number[], yourScore: number, range: ScoreRange = FULL_TEST_RANGE): ScoreDistribution {
     const buckets: ScoreBucket[] = [];
 
     for (let start = range.min; start < range.max; start += range.bucketSize) {
@@ -32,10 +28,7 @@ export function buildScoreDistribution(
     }
 
     for (const score of scores) {
-        const index = Math.min(
-            buckets.length - 1,
-            Math.max(0, Math.floor((score - range.min) / range.bucketSize)),
-        );
+        const index = Math.min(buckets.length - 1, Math.max(0, Math.floor((score - range.min) / range.bucketSize)));
 
         buckets[index].count += 1;
     }

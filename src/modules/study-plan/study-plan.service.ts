@@ -10,9 +10,7 @@ const getToday = () => new Date().toISOString().split('T')[0];
 
 @Injectable()
 export class StudyPlanService {
-    constructor(
-        @InjectRepository(StudyPlan) private readonly studyPlanRepository: Repository<StudyPlan>,
-    ) { }
+    constructor(@InjectRepository(StudyPlan) private readonly studyPlanRepository: Repository<StudyPlan>) {}
 
     getTestDates() {
         const today = getToday();
@@ -21,7 +19,7 @@ export class StudyPlanService {
 
     async getOne(userId: string) {
         const studyPlan = await this.studyPlanRepository.findOne({
-            where: { userId }
+            where: { userId },
         });
 
         if (!studyPlan) {
@@ -31,13 +29,13 @@ export class StudyPlanService {
         return {
             goalScore: studyPlan.goalScore,
             prepStartDate: studyPlan.prepStartDate,
-            testDate: studyPlan.testDate
+            testDate: studyPlan.testDate,
         };
     }
 
     async upsert(userId: string, upsertStudyPlanDto: UpsertStudyPlanDto) {
         let studyPlan = await this.studyPlanRepository.findOne({
-            where: { userId }
+            where: { userId },
         });
 
         // A plan that has already started keeps its past start date - only a new one must be today or later
@@ -58,13 +56,13 @@ export class StudyPlanService {
         studyPlan.goalScore = upsertStudyPlanDto.goalScore;
         studyPlan.prepStartDate = upsertStudyPlanDto.prepStartDate;
         studyPlan.testDate = upsertStudyPlanDto.testDate;
-        
+
         await this.studyPlanRepository.save(studyPlan);
 
         return {
             goalScore: studyPlan.goalScore,
             prepStartDate: studyPlan.prepStartDate,
-            testDate: studyPlan.testDate
+            testDate: studyPlan.testDate,
         };
     }
 }

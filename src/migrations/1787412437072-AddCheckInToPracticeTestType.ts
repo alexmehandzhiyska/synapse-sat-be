@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddCheckInToPracticeTestType1787412437072 implements MigrationInterface {
-    name = 'AddCheckInToPracticeTestType1787412437072'
+    name = 'AddCheckInToPracticeTestType1787412437072';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TYPE "public"."practice_tests_type_enum" ADD VALUE 'check_in'`);
@@ -13,5 +13,4 @@ export class AddCheckInToPracticeTestType1787412437072 implements MigrationInter
         await queryRunner.query(`ALTER TABLE "practice_tests" ALTER COLUMN "type" TYPE "public"."practice_tests_type_enum" USING "type"::text::"public"."practice_tests_type_enum"`);
         await queryRunner.query(`DROP TYPE "public"."practice_tests_type_enum_old"`);
     }
-
 }

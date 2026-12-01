@@ -34,8 +34,6 @@ export function getAttemptModules(test: PracticeTest, moduleRoutes: ModuleRoutes
 
         const route = moduleRoutes[section.name] ?? ModuleVariant.HARD;
 
-        return modules
-            .filter((module) => module.position === 1 || module.variant === route)
-            .map((module) => ({ sectionName: section.name, module }));
+        return modules.filter((module) => module.position === 1 || module.variant === route).map((module) => ({ sectionName: section.name, module }));
     });
 }

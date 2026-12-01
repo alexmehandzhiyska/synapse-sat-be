@@ -14,19 +14,7 @@ const request = {
 
 describe('TestAttemptController', () => {
     let controller: TestAttemptController;
-    let testAttemptService: Record<
-        'getAllCompleted'
-        | 'getUnfinishedPackets'
-        | 'getOne'
-        | 'getScore'
-        | 'getScoreDistribution'
-        | 'startOrResume'
-        | 'upsertAnswer'
-        | 'updateTimeRemaining'
-        | 'advanceModule'
-        | 'submit',
-        jest.Mock
-    >;
+    let testAttemptService: Record<'getAllCompleted' | 'getUnfinishedPackets' | 'getOne' | 'getScore' | 'getScoreDistribution' | 'startOrResume' | 'upsertAnswer' | 'updateTimeRemaining' | 'advanceModule' | 'submit', jest.Mock>;
 
     beforeEach(async () => {
         testAttemptService = {
@@ -126,9 +114,7 @@ describe('TestAttemptController', () => {
         });
 
         it('responds with 204 No Content', () => {
-            expect(
-                Reflect.getMetadata(HTTP_CODE_METADATA, TestAttemptController.prototype.updateTimeRemaining),
-            ).toBe(204);
+            expect(Reflect.getMetadata(HTTP_CODE_METADATA, TestAttemptController.prototype.updateTimeRemaining)).toBe(204);
         });
     });
 

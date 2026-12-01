@@ -34,7 +34,7 @@ export class FlashcardsService {
     constructor(
         @InjectRepository(Flashcard)
         private readonly flashcardRepository: Repository<Flashcard>,
-    ) { }
+    ) {}
 
     getAll(userId: string): Promise<Flashcard[]> {
         return this.flashcardRepository.find({
@@ -46,7 +46,7 @@ export class FlashcardsService {
     async create(userId: string, createFlashcardDto: CreateFlashcardDto): Promise<Flashcard> {
         // Trim and convert to lower case to avoid creating duplicates that just have different casing
         const word = createFlashcardDto.word.trim().toLowerCase();
-        
+
         const existingFlashcard = await this.flashcardRepository.findOne({ where: { userId, word } });
 
         if (existingFlashcard) {

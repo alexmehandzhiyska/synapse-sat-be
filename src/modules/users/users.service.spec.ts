@@ -28,7 +28,7 @@ const buildUser = (overrides: Partial<User> = {}): User =>
         school: 'Sofia High School',
         isActive: true,
         ...overrides,
-    } as User);
+    }) as User;
 
 const studentDto = { firstName: 'Mincho', lastName: 'Ivanov', role: UserRole.STUDENT };
 const adminDto = { ...studentDto, role: UserRole.ADMIN };
@@ -132,14 +132,18 @@ describe('UsersService', () => {
         it('updates editable fields', async () => {
             usersRepository.findOne!.mockResolvedValue(buildUser());
 
-            const result = await service.update('user-1', {
-                firstName: 'Marina',
-                lastName: 'Martinova',
-                country: 'Bulgaria',
-                city: 'Plovdiv',
-                school: 'Plovdiv High School',
-                role: UserRole.TEACHER,
-            }, 'admin-1');
+            const result = await service.update(
+                'user-1',
+                {
+                    firstName: 'Marina',
+                    lastName: 'Martinova',
+                    country: 'Bulgaria',
+                    city: 'Plovdiv',
+                    school: 'Plovdiv High School',
+                    role: UserRole.TEACHER,
+                },
+                'admin-1',
+            );
 
             expect(usersRepository.save).toHaveBeenCalled();
             expect(result).toMatchObject({

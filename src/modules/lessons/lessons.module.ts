@@ -10,16 +10,8 @@ import { Lesson } from './entities/lesson.entity';
 import { LessonProgress } from './entities/lesson-progress.entity';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            Lesson,
-            LessonProgress,
-            PracticeTest,
-        ]),
-        TestAttemptModule,
-        StudyPlanModule,
-    ],
+    imports: [TypeOrmModule.forFeature([Lesson, LessonProgress, PracticeTest]), TestAttemptModule, StudyPlanModule],
     controllers: [LessonsController],
     providers: [LessonsService],
 })
-export class LessonsModule { }
+export class LessonsModule {}

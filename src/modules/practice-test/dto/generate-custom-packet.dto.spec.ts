@@ -18,8 +18,7 @@ async function validatePayload(overrides: Record<string, unknown>) {
     return validate(instance);
 }
 
-const hasErrorFor = (errors: Awaited<ReturnType<typeof validate>>, property: string) =>
-    errors.some((error) => error.property === property);
+const hasErrorFor = (errors: Awaited<ReturnType<typeof validate>>, property: string) => errors.some((error) => error.property === property);
 
 describe('GenerateCustomPacketDto', () => {
     it('passes with a valid payload', async () => {

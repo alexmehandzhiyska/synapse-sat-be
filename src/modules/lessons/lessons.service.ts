@@ -10,12 +10,7 @@ import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
 import { Lesson } from './entities/lesson.entity';
 import { LessonProgress } from './entities/lesson-progress.entity';
-import {
-    computeDaysRemaining,
-    computeTargetAccuracy,
-    estimateDaysForDomain,
-    pickRecommendedDomains,
-} from './utils/sequencing';
+import { computeDaysRemaining, computeTargetAccuracy, estimateDaysForDomain, pickRecommendedDomains } from './utils/sequencing';
 
 type LessonProgressStatus = 'complete' | 'current' | 'locked';
 
@@ -32,12 +27,7 @@ export interface DomainProgress {
     isCheckInComplete: boolean;
 }
 
-function getDomainStatus(
-    isComplete: boolean,
-    isRecommended: boolean,
-    isUnlocked: boolean,
-    allRecommendedComplete: boolean,
-): LessonProgressStatus {
+function getDomainStatus(isComplete: boolean, isRecommended: boolean, isUnlocked: boolean, allRecommendedComplete: boolean): LessonProgressStatus {
     if (isComplete) {
         return 'complete';
     }
@@ -59,7 +49,7 @@ export class LessonsService {
         private readonly practiceTestRepository: Repository<PracticeTest>,
         private readonly testAttemptService: TestAttemptService,
         private readonly studyPlanService: StudyPlanService,
-    ) { }
+    ) {}
 
     async getAll(): Promise<Lesson[]> {
         return this.lessonRepository.find({ order: { position: 'ASC' } });
@@ -114,11 +104,7 @@ export class LessonsService {
         const studyPlan = await this.studyPlanService.getOne(userId);
 
         const checkInTests = await this.practiceTestRepository.find({ where: { type: TestType.CHECK_IN } });
-        const checkInTestByDomain = new Map(
-            checkInTests
-                .filter((test): test is PracticeTest & { domain: Domain } => test.domain != null)
-                .map((test) => [test.domain, test]),
-        );
+        const checkInTestByDomain = new Map(checkInTests.filter((test): test is PracticeTest & { domain: Domain } => test.domain != null).map((test) => [test.domain, test]));
 
         const completedTestIds = await this.testAttemptService.getCompletedTestIds(
             userId,
@@ -132,32 +118,31 @@ export class LessonsService {
             lessonCountByDomain.set(lesson.domain, currentLessonCount + 1);
         }
 
-        const domainsInCourse = Object.values(Domain).filter((domain) =>
-            lessons.some((lesson) => lesson.domain === domain) || checkInTestByDomain.has(domain),
-        );
+        const domainsInCourse = Object.values(Domain).filter((domain) => lessons.some((lesson) => lesson.domain === domain) || checkInTestByDomain.has(domain));
 
         const targetAccuracy = studyPlan ? computeTargetAccuracy(studyPlan.goalScore) : null;
 
-        const orderedDomains = accuracy && targetAccuracy != null
-            // Sequence by how far each domain is from what the student's goal actually needs -
-            // a domain already past its target accuracy sorts after one that still falls short.
-            ? [...domainsInCourse].sort((a, b) => {
-                const gapA = targetAccuracy - (accuracy.get(a) ?? 0);
-                const gapB = targetAccuracy - (accuracy.get(b) ?? 0);
+        const orderedDomains =
+            accuracy && targetAccuracy != null
+                ? // Sequence by how far each domain is from what the student's goal actually needs -
+                  // a domain already past its target accuracy sorts after one that still falls short.
+                  [...domainsInCourse].sort((a, b) => {
+                      const gapA = targetAccuracy - (accuracy.get(a) ?? 0);
+                      const gapB = targetAccuracy - (accuracy.get(b) ?? 0);
 
-                return gapB - gapA;
-            })
-            : accuracy
-                ? [...domainsInCourse].sort((a, b) => (accuracy.get(a) ?? 0) - (accuracy.get(b) ?? 0))
-                : domainsInCourse;
+                      return gapB - gapA;
+                  })
+                : accuracy
+                  ? [...domainsInCourse].sort((a, b) => (accuracy.get(a) ?? 0) - (accuracy.get(b) ?? 0))
+                  : domainsInCourse;
 
         const recommendedDomains = studyPlan
             ? pickRecommendedDomains(
-                orderedDomains,
-                (domain) => estimateDaysForDomain(lessonCountByDomain.get(domain) ?? 0, checkInTestByDomain.has(domain)),
-                computeDaysRemaining(studyPlan.testDate),
-                (domain) => !accuracy || targetAccuracy == null || (targetAccuracy - (accuracy.get(domain) ?? 0)) > 0,
-            )
+                  orderedDomains,
+                  (domain) => estimateDaysForDomain(lessonCountByDomain.get(domain) ?? 0, checkInTestByDomain.has(domain)),
+                  computeDaysRemaining(studyPlan.testDate),
+                  (domain) => !accuracy || targetAccuracy == null || targetAccuracy - (accuracy.get(domain) ?? 0) > 0,
+              )
             : new Set(orderedDomains);
 
         // Precompute each domain's lessons/completion once, reused below to decide whether
@@ -166,9 +151,7 @@ export class LessonsService {
         const isCompleteByDomain = new Map<Domain, boolean>();
 
         for (const domain of orderedDomains) {
-            const domainLessons: LessonWithProgress[] = lessons
-                .filter((lesson) => lesson.domain === domain)
-                .map((lesson) => ({ ...lesson, isWatched: watchedLessonIds.has(lesson.id) }));
+            const domainLessons: LessonWithProgress[] = lessons.filter((lesson) => lesson.domain === domain).map((lesson) => ({ ...lesson, isWatched: watchedLessonIds.has(lesson.id) }));
 
             const checkInTest = checkInTestByDomain.get(domain);
             const isCheckInComplete = !checkInTest || completedTestIds.has(checkInTest.id);

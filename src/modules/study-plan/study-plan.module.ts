@@ -6,9 +6,7 @@ import { StudyPlanController } from './study-plan.controller';
 import { StudyPlanService } from './study-plan.service';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([StudyPlan]),
-    ],
+    imports: [TypeOrmModule.forFeature([StudyPlan])],
     controllers: [StudyPlanController],
     providers: [StudyPlanService],
     exports: [StudyPlanService],

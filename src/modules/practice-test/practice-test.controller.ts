@@ -13,7 +13,7 @@ import { UserRole } from '../auth/entities/user.entity';
 
 @Controller('practice-test')
 export class PracticeTestController {
-    constructor(private readonly practiceTestService: PracticeTestService) { }
+    constructor(private readonly practiceTestService: PracticeTestService) {}
 
     @UseGuards(TeacherGuard)
     @Post()

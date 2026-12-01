@@ -10,15 +10,7 @@ import { TestAttemptController } from './test-attempt.controller';
 import { TestAttemptService } from './test-attempt.service';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            TestAttempt,
-            UserAnswer,
-            PracticeTest,
-            Lesson,
-            LessonProgress,
-        ]),
-    ],
+    imports: [TypeOrmModule.forFeature([TestAttempt, UserAnswer, PracticeTest, Lesson, LessonProgress])],
     controllers: [TestAttemptController],
     providers: [TestAttemptService],
     exports: [TestAttemptService],

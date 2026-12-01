@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddRoleToUsers1787328184045 implements MigrationInterface {
-    name = 'AddRoleToUsers1787328184045'
+    name = 'AddRoleToUsers1787328184045';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."users_role_enum" AS ENUM('student', 'teacher', 'admin')`);
@@ -12,5 +12,4 @@ export class AddRoleToUsers1787328184045 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "users" DROP COLUMN "role"`);
         await queryRunner.query(`DROP TYPE "public"."users_role_enum"`);
     }
-
 }

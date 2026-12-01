@@ -72,9 +72,7 @@ describe('PracticeTestService', () => {
 
     describe('create', () => {
         it('throws BadRequestException for a check-in test with no domain', async () => {
-            await expect(
-                service.create({ title: 'Check-in', type: TestType.CHECK_IN } as any),
-            ).rejects.toBeInstanceOf(BadRequestException);
+            await expect(service.create({ title: 'Check-in', type: TestType.CHECK_IN } as any)).rejects.toBeInstanceOf(BadRequestException);
         });
 
         it('throws BadRequestException when a check-in test for the domain already exists', async () => {
@@ -106,11 +104,7 @@ describe('PracticeTestService', () => {
         it('creates standard test with module 1 and easy and hard module 2 per section', async () => {
             await service.create({ title: 'Standard Test', type: TestType.STANDARD } as any);
 
-            const modules = [
-                { position: 1 },
-                { position: 2, variant: ModuleVariant.EASY },
-                { position: 2, variant: ModuleVariant.HARD },
-            ];
+            const modules = [{ position: 1 }, { position: 2, variant: ModuleVariant.EASY }, { position: 2, variant: ModuleVariant.HARD }];
             const createdArg = practiceTestRepository.create!.mock.calls[0][0];
             expect(createdArg.domain).toBeNull();
             expect(createdArg.sections).toEqual([
@@ -121,17 +115,12 @@ describe('PracticeTestService', () => {
     });
 
     describe('findAll', () => {
-        it('sorts each test\'s sections with reading/writing before math', async () => {
-            practiceTestRepository.find!.mockResolvedValue([
-                { id: 'test-1', sections: [{ name: Section.MATH }, { name: Section.READING_WRITING }] },
-            ]);
+        it("sorts each test's sections with reading/writing before math", async () => {
+            practiceTestRepository.find!.mockResolvedValue([{ id: 'test-1', sections: [{ name: Section.MATH }, { name: Section.READING_WRITING }] }]);
 
             const [test] = await service.findAll();
 
-            expect(test.sections.map((section) => section.name)).toEqual([
-                Section.READING_WRITING,
-                Section.MATH,
-            ]);
+            expect(test.sections.map((section) => section.name)).toEqual([Section.READING_WRITING, Section.MATH]);
         });
     });
 
@@ -213,10 +202,7 @@ describe('PracticeTestService', () => {
 
             const result = await service.findOne('test-1', 'user-1', true);
 
-            expect(result.sections.map((section) => section.name)).toEqual([
-                Section.READING_WRITING,
-                Section.MATH,
-            ]);
+            expect(result.sections.map((section) => section.name)).toEqual([Section.READING_WRITING, Section.MATH]);
             const [choice] = result.sections[0].modules[0].questions[0].answerChoices;
             expect(choice).toMatchObject({ isCorrect: true });
         });
@@ -249,7 +235,7 @@ describe('PracticeTestService', () => {
             ).rejects.toBeInstanceOf(NotFoundException);
         });
 
-        it('positions the question after the highest existing position and copies the module\'s section', async () => {
+        it("positions the question after the highest existing position and copies the module's section", async () => {
             moduleRepository.findOne!.mockResolvedValue({ id: 'module-1', section: { name: Section.MATH } });
             questionRepository.maximum!.mockResolvedValue(2);
 
@@ -371,8 +357,7 @@ describe('PracticeTestService', () => {
             ],
         });
 
-        const buildDto = (overrides: Record<string, unknown> = {}) =>
-            ({ section: Section.MATH, domains: [], difficulties: [], statuses: [], count: 10, ...overrides }) as any;
+        const buildDto = (overrides: Record<string, unknown> = {}) => ({ section: Section.MATH, domains: [], difficulties: [], statuses: [], count: 10, ...overrides }) as any;
 
         let candidatesQuery: ReturnType<typeof createMockQueryBuilder>;
         let manager: { create: jest.Mock; save: jest.Mock };
@@ -536,12 +521,7 @@ describe('PracticeTestService', () => {
             await service.deleteQuestion('question-1');
 
             expect(manager.delete).toHaveBeenCalledWith(Question, { id: 'question-1' });
-            expect(manager.decrement).toHaveBeenCalledWith(
-                Question,
-                expect.objectContaining({ moduleId: 'module-1' }),
-                'position',
-                1,
-            );
+            expect(manager.decrement).toHaveBeenCalledWith(Question, expect.objectContaining({ moduleId: 'module-1' }), 'position', 1);
         });
     });
 

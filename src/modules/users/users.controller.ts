@@ -7,7 +7,7 @@ import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.i
 @UseGuards(AdminGuard)
 @Controller('users')
 export class UsersController {
-    constructor(private readonly usersService: UsersService) { }
+    constructor(private readonly usersService: UsersService) {}
 
     @Get()
     findAll() {

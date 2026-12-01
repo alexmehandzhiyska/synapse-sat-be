@@ -1,18 +1,9 @@
-import {
-    Column,
-    Entity,
-    Index,
-    JoinColumn,
-    ManyToOne,
-    OneToMany,
-    PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { User } from '../../auth/entities/user.entity';
 import { PracticeTest } from '../../practice-test/entities/practice-test.entity';
 import { ModuleVariant, Section } from '../../practice-test/enums/practice-test.enums';
 import { UserAnswer } from './user-answer.entity';
-
 
 @Entity({ name: 'test_attempts' })
 // At most one in-progress attempt per user per test

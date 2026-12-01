@@ -1,12 +1,4 @@
-import {
-    Check,
-    Column,
-    Entity,
-    JoinColumn,
-    ManyToOne,
-    OneToMany,
-    PrimaryGeneratedColumn,
-} from 'typeorm';
+import { Check, Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Difficulty, Domain, Section } from '../enums/practice-test.enums';
 import { Module } from './module.entity';

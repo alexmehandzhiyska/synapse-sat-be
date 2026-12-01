@@ -173,18 +173,13 @@ describe('LessonsService', () => {
 
             await service.completeLesson('lesson-1', 'user-1');
 
-            expect(lessonProgressRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ userId: 'user-1', lessonId: 'lesson-1', watchedAt: expect.any(Date) }),
-            );
+            expect(lessonProgressRepository.save).toHaveBeenCalledWith(expect.objectContaining({ userId: 'user-1', lessonId: 'lesson-1', watchedAt: expect.any(Date) }));
         });
     });
 
     describe('getProgress', () => {
         it('sequences domains from weakest to strongest and unlocks only the first when there is no study plan', async () => {
-            lessonRepository.find!.mockResolvedValue([
-                buildLesson('lesson-algebra', Domain.ALGEBRA, 1),
-                buildLesson('lesson-geometry', Domain.GEOMETRY_AND_TRIGONOMETRY, 1),
-            ]);
+            lessonRepository.find!.mockResolvedValue([buildLesson('lesson-algebra', Domain.ALGEBRA, 1), buildLesson('lesson-geometry', Domain.GEOMETRY_AND_TRIGONOMETRY, 1)]);
             testAttemptService.getDomainAccuracy.mockResolvedValue(
                 new Map([
                     [Domain.ALGEBRA, 0.9],
@@ -194,10 +189,7 @@ describe('LessonsService', () => {
 
             const result = await service.getProgress('user-1');
 
-            expect(result.map((domainProgress) => domainProgress.domain)).toEqual([
-                Domain.GEOMETRY_AND_TRIGONOMETRY,
-                Domain.ALGEBRA,
-            ]);
+            expect(result.map((domainProgress) => domainProgress.domain)).toEqual([Domain.GEOMETRY_AND_TRIGONOMETRY, Domain.ALGEBRA]);
             expect(result[0]).toMatchObject({ status: 'current', isRecommended: true });
             expect(result[1]).toMatchObject({ status: 'locked', isRecommended: true });
         });
@@ -218,23 +210,12 @@ describe('LessonsService', () => {
 
             const result = await service.getProgress('user-1');
 
-            expect(result.map((domainProgress) => domainProgress.domain)).toEqual([
-                Domain.PROBLEM_SOLVING_AND_DATA_ANALYSIS,
-                Domain.GEOMETRY_AND_TRIGONOMETRY,
-                Domain.ALGEBRA,
-                Domain.ADVANCED_MATH,
-            ]);
+            expect(result.map((domainProgress) => domainProgress.domain)).toEqual([Domain.PROBLEM_SOLVING_AND_DATA_ANALYSIS, Domain.GEOMETRY_AND_TRIGONOMETRY, Domain.ALGEBRA, Domain.ADVANCED_MATH]);
         });
 
         it('puts domains without a diagnostic score first and includes a domain that only has a check-in test', async () => {
-            lessonRepository.find!.mockResolvedValue([
-                buildLesson('lesson-algebra', Domain.ALGEBRA, 1),
-                buildLesson('lesson-advanced-math', Domain.ADVANCED_MATH, 1),
-                buildLesson('lesson-problem-solving', Domain.PROBLEM_SOLVING_AND_DATA_ANALYSIS, 1),
-            ]);
-            practiceTestRepository.find!.mockResolvedValue([
-                { id: 'checkin-geometry', domain: Domain.GEOMETRY_AND_TRIGONOMETRY, type: TestType.CHECK_IN },
-            ]);
+            lessonRepository.find!.mockResolvedValue([buildLesson('lesson-algebra', Domain.ALGEBRA, 1), buildLesson('lesson-advanced-math', Domain.ADVANCED_MATH, 1), buildLesson('lesson-problem-solving', Domain.PROBLEM_SOLVING_AND_DATA_ANALYSIS, 1)]);
+            practiceTestRepository.find!.mockResolvedValue([{ id: 'checkin-geometry', domain: Domain.GEOMETRY_AND_TRIGONOMETRY, type: TestType.CHECK_IN }]);
             testAttemptService.getDomainAccuracy.mockResolvedValue(
                 new Map([
                     [Domain.ALGEBRA, 0.5],
@@ -249,11 +230,8 @@ describe('LessonsService', () => {
 
             const result = await service.getProgress('user-1');
 
-            expect(result.map((domainProgress) => domainProgress.domain).slice(0, 2)).toEqual([
-                Domain.PROBLEM_SOLVING_AND_DATA_ANALYSIS,
-                Domain.GEOMETRY_AND_TRIGONOMETRY,
-            ]);
-            
+            expect(result.map((domainProgress) => domainProgress.domain).slice(0, 2)).toEqual([Domain.PROBLEM_SOLVING_AND_DATA_ANALYSIS, Domain.GEOMETRY_AND_TRIGONOMETRY]);
+
             expect(result[1]).toMatchObject({
                 domain: Domain.GEOMETRY_AND_TRIGONOMETRY,
                 lessons: [],
@@ -263,10 +241,7 @@ describe('LessonsService', () => {
         });
 
         it('keeps a stretch domain locked until the recommended (in-budget) domains are complete', async () => {
-            lessonRepository.find!.mockResolvedValue([
-                buildLesson('lesson-algebra', Domain.ALGEBRA, 1),
-                buildLesson('lesson-geometry', Domain.GEOMETRY_AND_TRIGONOMETRY, 1),
-            ]);
+            lessonRepository.find!.mockResolvedValue([buildLesson('lesson-algebra', Domain.ALGEBRA, 1), buildLesson('lesson-geometry', Domain.GEOMETRY_AND_TRIGONOMETRY, 1)]);
             testAttemptService.getDomainAccuracy.mockResolvedValue(
                 new Map([
                     [Domain.ALGEBRA, 0.2],
@@ -281,19 +256,13 @@ describe('LessonsService', () => {
 
             const result = await service.getProgress('user-1');
 
-            expect(result.map((domainProgress) => domainProgress.domain)).toEqual([
-                Domain.ALGEBRA,
-                Domain.GEOMETRY_AND_TRIGONOMETRY,
-            ]);
+            expect(result.map((domainProgress) => domainProgress.domain)).toEqual([Domain.ALGEBRA, Domain.GEOMETRY_AND_TRIGONOMETRY]);
             expect(result[0]).toMatchObject({ status: 'current', isRecommended: true });
             expect(result[1]).toMatchObject({ status: 'locked', isRecommended: false });
         });
 
         it('unlocks the stretch domain once every recommended domain is complete', async () => {
-            lessonRepository.find!.mockResolvedValue([
-                buildLesson('lesson-algebra', Domain.ALGEBRA, 1),
-                buildLesson('lesson-geometry', Domain.GEOMETRY_AND_TRIGONOMETRY, 1),
-            ]);
+            lessonRepository.find!.mockResolvedValue([buildLesson('lesson-algebra', Domain.ALGEBRA, 1), buildLesson('lesson-geometry', Domain.GEOMETRY_AND_TRIGONOMETRY, 1)]);
             testAttemptService.getDomainAccuracy.mockResolvedValue(
                 new Map([
                     [Domain.ALGEBRA, 0.2],
@@ -320,9 +289,7 @@ describe('LessonsService', () => {
         it("keeps a domain incomplete when its check-in test hasn't been passed, even with every lesson watched", async () => {
             lessonRepository.find!.mockResolvedValue([buildLesson('lesson-algebra', Domain.ALGEBRA, 1)]);
             lessonProgressRepository.find!.mockResolvedValue([{ lessonId: 'lesson-algebra' }]);
-            practiceTestRepository.find!.mockResolvedValue([
-                { id: 'checkin-algebra', domain: Domain.ALGEBRA, type: TestType.CHECK_IN },
-            ]);
+            practiceTestRepository.find!.mockResolvedValue([{ id: 'checkin-algebra', domain: Domain.ALGEBRA, type: TestType.CHECK_IN }]);
             testAttemptService.getCompletedTestIds.mockResolvedValue(new Set());
 
             const [domainProgress] = await service.getProgress('user-1');
@@ -337,9 +304,7 @@ describe('LessonsService', () => {
         it('completes a domain once its check-in test is passed', async () => {
             lessonRepository.find!.mockResolvedValue([buildLesson('lesson-algebra', Domain.ALGEBRA, 1)]);
             lessonProgressRepository.find!.mockResolvedValue([{ lessonId: 'lesson-algebra' }]);
-            practiceTestRepository.find!.mockResolvedValue([
-                { id: 'checkin-algebra', domain: Domain.ALGEBRA, type: TestType.CHECK_IN },
-            ]);
+            practiceTestRepository.find!.mockResolvedValue([{ id: 'checkin-algebra', domain: Domain.ALGEBRA, type: TestType.CHECK_IN }]);
             testAttemptService.getCompletedTestIds.mockResolvedValue(new Set(['checkin-algebra']));
 
             const [domainProgress] = await service.getProgress('user-1');

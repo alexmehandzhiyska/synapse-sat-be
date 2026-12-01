@@ -1,14 +1,4 @@
-import {
-    Body,
-    Controller,
-    Get,
-    HttpCode,
-    Param,
-    Post,
-    Put,
-    Req,
-    UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
 
 import { StudentGuard } from '../auth/guards/student.guard';
 import { AuthenticatedRequest } from '../auth/interfaces/authenticated-request.interface';
@@ -20,7 +10,7 @@ import { TestAttemptService } from './test-attempt.service';
 @UseGuards(StudentGuard)
 @Controller('test-attempts')
 export class TestAttemptController {
-    constructor(private readonly testAttemptService: TestAttemptService) { }
+    constructor(private readonly testAttemptService: TestAttemptService) {}
 
     @Get()
     getAllCompleted(@Req() req: AuthenticatedRequest) {
@@ -54,22 +44,13 @@ export class TestAttemptController {
 
     @Put(':attemptId/answers/:questionId')
     @HttpCode(204)
-    upsertAnswer(
-        @Param('attemptId') attemptId: string,
-        @Param('questionId') questionId: string,
-        @Body() dto: UpsertAnswerDto,
-        @Req() req: AuthenticatedRequest,
-    ) {
+    upsertAnswer(@Param('attemptId') attemptId: string, @Param('questionId') questionId: string, @Body() dto: UpsertAnswerDto, @Req() req: AuthenticatedRequest) {
         return this.testAttemptService.upsertAnswer(attemptId, questionId, dto, req.user.userId);
     }
 
     @Put(':attemptId/time-remaining')
     @HttpCode(204)
-    updateTimeRemaining(
-        @Param('attemptId') attemptId: string,
-        @Body() dto: UpdateTimeRemainingDto,
-        @Req() req: AuthenticatedRequest,
-    ) {
+    updateTimeRemaining(@Param('attemptId') attemptId: string, @Body() dto: UpdateTimeRemainingDto, @Req() req: AuthenticatedRequest) {
         return this.testAttemptService.updateTimeRemaining(attemptId, dto, req.user.userId);
     }
 

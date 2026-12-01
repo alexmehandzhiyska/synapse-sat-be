@@ -29,12 +29,7 @@ export function estimateDaysForDomain(lessonCount: number, hasCheckIn: boolean):
 
 // Pick domains in priority order until student runs out of time, skipping any that are
 // already at or above target.
-export function pickRecommendedDomains(
-    orderedDomains: Domain[],
-    estimateDays: (domain: Domain) => number,
-    daysRemaining: number,
-    needsWork: (domain: Domain) => boolean
-): Set<Domain> {
+export function pickRecommendedDomains(orderedDomains: Domain[], estimateDays: (domain: Domain) => number, daysRemaining: number, needsWork: (domain: Domain) => boolean): Set<Domain> {
     const priorityDomains = orderedDomains.filter(needsWork);
     const candidateDomains = priorityDomains.length > 0 ? priorityDomains : orderedDomains;
 
@@ -47,7 +42,7 @@ export function pickRecommendedDomains(
         if (recommendedDomains.size > 0 && cost > remainingBudget) {
             break;
         }
-        
+
         recommendedDomains.add(domain);
         remainingBudget -= cost;
     }

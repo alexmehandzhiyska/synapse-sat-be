@@ -6,13 +6,7 @@ import { Module } from '../modules/practice-test/entities/module.entity';
 import { PracticeTest } from '../modules/practice-test/entities/practice-test.entity';
 import { Question } from '../modules/practice-test/entities/question.entity';
 import { Section as SectionEntity } from '../modules/practice-test/entities/section.entity';
-import {
-    Difficulty,
-    Domain,
-    ModuleVariant,
-    Section,
-    TestType,
-} from '../modules/practice-test/enums/practice-test.enums';
+import { Difficulty, Domain, ModuleVariant, Section, TestType } from '../modules/practice-test/enums/practice-test.enums';
 
 const TEST_TITLE = 'Practice Test 1';
 
@@ -1830,14 +1824,13 @@ async function seedPracticeTest(): Promise<void> {
                         }),
                     );
 
-                    const answerChoices = questionData.choices.map(
-                        ([label, content, isCorrect]) =>
-                            manager.create(AnswerChoice, {
-                                questionId: question.id,
-                                label,
-                                content,
-                                isCorrect,
-                            }),
+                    const answerChoices = questionData.choices.map(([label, content, isCorrect]) =>
+                        manager.create(AnswerChoice, {
+                            questionId: question.id,
+                            label,
+                            content,
+                            isCorrect,
+                        }),
                     );
 
                     await manager.save(AnswerChoice, answerChoices);

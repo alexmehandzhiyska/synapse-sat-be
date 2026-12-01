@@ -43,10 +43,7 @@ const buildTest = (): PracticeTest =>
                                 prompt: 'What is the main idea?',
                                 section: Section.READING_WRITING,
                                 moduleId: 'module-1',
-                                answerChoices: [
-                                    buildChoice('choice-a', 'A', true),
-                                    buildChoice('choice-b', 'B', false),
-                                ],
+                                answerChoices: [buildChoice('choice-a', 'A', true), buildChoice('choice-b', 'B', false)],
                             },
                         ],
                     },
@@ -104,7 +101,7 @@ describe('toFullPracticeTestResponse', () => {
             { id: 'choice-a', label: 'A', content: 'choice-a' },
             { id: 'choice-b', label: 'B', content: 'choice-b' },
         ]);
-        
+
         expect(choices[0]).not.toHaveProperty('isCorrect');
     });
 

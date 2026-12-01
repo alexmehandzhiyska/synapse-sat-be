@@ -15,10 +15,7 @@ const guardsFor = (method: keyof AuthController) => Reflect.getMetadata(GUARDS_M
 
 describe('AuthController', () => {
     let controller: AuthController;
-    let authService: Record<
-        'register' | 'login' | 'forgotPassword' | 'verifyResetCode' | 'resetPassword' | 'getOne' | 'update',
-        jest.Mock
-    >;
+    let authService: Record<'register' | 'login' | 'forgotPassword' | 'verifyResetCode' | 'resetPassword' | 'getOne' | 'update', jest.Mock>;
 
     beforeEach(async () => {
         authService = {

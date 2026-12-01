@@ -1,11 +1,13 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddTestAttempts1785176057815 implements MigrationInterface {
-    name = 'AddTestAttempts1785176057815'
+    name = 'AddTestAttempts1785176057815';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."sections_name_enum" AS ENUM('reading_writing', 'math')`);
-        await queryRunner.query(`CREATE TABLE "sections" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "test_id" uuid NOT NULL, "name" "public"."sections_name_enum" NOT NULL, "directions" text, CONSTRAINT "UQ_cb4452edd82fc70fbf1cc63f213" UNIQUE ("test_id", "name"), CONSTRAINT "PK_f9749dd3bffd880a497d007e450" PRIMARY KEY ("id"))`);
+        await queryRunner.query(
+            `CREATE TABLE "sections" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "test_id" uuid NOT NULL, "name" "public"."sections_name_enum" NOT NULL, "directions" text, CONSTRAINT "UQ_cb4452edd82fc70fbf1cc63f213" UNIQUE ("test_id", "name"), CONSTRAINT "PK_f9749dd3bffd880a497d007e450" PRIMARY KEY ("id"))`,
+        );
         await queryRunner.query(`ALTER TABLE "sections" ADD CONSTRAINT "FK_5ed53d954b17aed9d721f0738da" FOREIGN KEY ("test_id") REFERENCES "practice_tests"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
 
         await queryRunner.query(`
@@ -28,8 +30,12 @@ export class AddTestAttempts1785176057815 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "modules" DROP COLUMN "section"`);
         await queryRunner.query(`DROP TYPE "public"."modules_section_enum"`);
 
-        await queryRunner.query(`CREATE TABLE "test_attempts" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "user_id" uuid NOT NULL, "test_id" uuid NOT NULL, "started_at" TIMESTAMP WITH TIME ZONE NOT NULL, "completed_at" TIMESTAMP WITH TIME ZONE, CONSTRAINT "PK_d40272f8162c607f12e76c0a18e" PRIMARY KEY ("id"))`);
-        await queryRunner.query(`CREATE TABLE "user_answers" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "test_attempt_id" uuid NOT NULL, "question_id" uuid NOT NULL, "selected_choice_id" uuid, "answered_at" TIMESTAMP WITH TIME ZONE, "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "UQ_69701a9f6c7a025215581a7d9c5" UNIQUE ("test_attempt_id", "question_id"), CONSTRAINT "PK_08977c1a2a5f1b8b472dbd87d04" PRIMARY KEY ("id"))`);
+        await queryRunner.query(
+            `CREATE TABLE "test_attempts" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "user_id" uuid NOT NULL, "test_id" uuid NOT NULL, "started_at" TIMESTAMP WITH TIME ZONE NOT NULL, "completed_at" TIMESTAMP WITH TIME ZONE, CONSTRAINT "PK_d40272f8162c607f12e76c0a18e" PRIMARY KEY ("id"))`,
+        );
+        await queryRunner.query(
+            `CREATE TABLE "user_answers" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "test_attempt_id" uuid NOT NULL, "question_id" uuid NOT NULL, "selected_choice_id" uuid, "answered_at" TIMESTAMP WITH TIME ZONE, "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "UQ_69701a9f6c7a025215581a7d9c5" UNIQUE ("test_attempt_id", "question_id"), CONSTRAINT "PK_08977c1a2a5f1b8b472dbd87d04" PRIMARY KEY ("id"))`,
+        );
 
         await queryRunner.query(`CREATE UNIQUE INDEX "UQ_test_attempts_active_user_test" ON "test_attempts" ("user_id", "test_id") WHERE "completed_at" IS NULL`);
 
@@ -72,5 +78,4 @@ export class AddTestAttempts1785176057815 implements MigrationInterface {
         await queryRunner.query(`DROP TABLE "sections"`);
         await queryRunner.query(`DROP TYPE "public"."sections_name_enum"`);
     }
-
 }

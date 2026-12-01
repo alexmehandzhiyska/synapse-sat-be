@@ -1,13 +1,5 @@
 import { Type } from 'class-transformer';
-import {
-    ArrayMinSize,
-    IsArray,
-    IsEnum,
-    IsNotEmpty,
-    IsOptional,
-    IsString,
-    ValidateNested,
-} from 'class-validator';
+import { ArrayMinSize, IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Difficulty, Domain } from '../enums/practice-test.enums';
 import { CreateAnswerChoiceDto } from './create-answer-choice.dto';
 

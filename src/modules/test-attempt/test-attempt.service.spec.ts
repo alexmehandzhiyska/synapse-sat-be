@@ -56,10 +56,7 @@ const buildTest = (type = TestType.CHECK_IN) => ({
             modules: [
                 {
                     position: 1,
-                    questions: [
-                        buildQuestion('q1', 1, Domain.CRAFT_AND_STRUCTURE),
-                        buildQuestion('q2', 2, Domain.CRAFT_AND_STRUCTURE),
-                    ],
+                    questions: [buildQuestion('q1', 1, Domain.CRAFT_AND_STRUCTURE), buildQuestion('q2', 2, Domain.CRAFT_AND_STRUCTURE)],
                 },
             ],
         },
@@ -170,9 +167,7 @@ describe('TestAttemptService', () => {
             const result = await service.startOrResume('test-1', 'user-1');
 
             const queryBuilder = testAttemptRepository.createQueryBuilder!.mock.results[0].value;
-            expect(queryBuilder.values).toHaveBeenCalledWith(
-                expect.objectContaining({ userId: 'user-1', testId: 'test-1', startedAt: expect.any(Date) }),
-            );
+            expect(queryBuilder.values).toHaveBeenCalledWith(expect.objectContaining({ userId: 'user-1', testId: 'test-1', startedAt: expect.any(Date) }));
             expect(queryBuilder.orIgnore).toHaveBeenCalled();
             expect(result.id).toBe('attempt-1');
         });
@@ -248,9 +243,7 @@ describe('TestAttemptService', () => {
         it('throws NotFoundException when the attempt is not owned by the user', async () => {
             testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'other-user', answers: [] });
 
-            await expect(
-                service.upsertAnswer('attempt-1', 'question-1', {} as any, 'user-1'),
-            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.upsertAnswer('attempt-1', 'question-1', {} as any, 'user-1')).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('creates a new answer and marks it answered when a choice is selected', async () => {
@@ -280,9 +273,7 @@ describe('TestAttemptService', () => {
             await service.upsertAnswer('attempt-1', 'question-1', { selectedChoiceId: 'choice-new' } as any, 'user-1');
 
             expect(userAnswerRepository.create).not.toHaveBeenCalled();
-            expect(userAnswerRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ id: 'answer-1', selectedChoiceId: 'choice-new' }),
-            );
+            expect(userAnswerRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 'answer-1', selectedChoiceId: 'choice-new' }));
         });
 
         it('clears the selection without setting answeredAt when no choice is provided', async () => {
@@ -326,9 +317,7 @@ describe('TestAttemptService', () => {
 
             const result = await service.advanceModule('attempt-1', 'user-1');
 
-            expect(testAttemptRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ currentModuleIndex: 1, moduleSecondsRemaining: null }),
-            );
+            expect(testAttemptRepository.save).toHaveBeenCalledWith(expect.objectContaining({ currentModuleIndex: 1, moduleSecondsRemaining: null }));
             expect(result.currentModuleIndex).toBe(1);
         });
 
@@ -367,12 +356,10 @@ describe('TestAttemptService', () => {
 
             await service.advanceModule('attempt-1', 'user-1');
 
-            expect(testAttemptRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ moduleRoutes: { [Section.READING_WRITING]: ModuleVariant.HARD } }),
-            );
+            expect(testAttemptRepository.save).toHaveBeenCalledWith(expect.objectContaining({ moduleRoutes: { [Section.READING_WRITING]: ModuleVariant.HARD } }));
         });
 
-        it('routes to easy module 2 when module 1 doesn\'t meet threshold', async () => {
+        it("routes to easy module 2 when module 1 doesn't meet threshold", async () => {
             testAttemptRepository.findOne!.mockResolvedValue({
                 id: 'attempt-1',
                 userId: 'user-1',
@@ -390,9 +377,7 @@ describe('TestAttemptService', () => {
 
             await service.advanceModule('attempt-1', 'user-1');
 
-            expect(testAttemptRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ moduleRoutes: { [Section.READING_WRITING]: ModuleVariant.EASY } }),
-            );
+            expect(testAttemptRepository.save).toHaveBeenCalledWith(expect.objectContaining({ moduleRoutes: { [Section.READING_WRITING]: ModuleVariant.EASY } }));
         });
 
         it('does not route non-adaptive test', async () => {
@@ -405,7 +390,7 @@ describe('TestAttemptService', () => {
                 completedAt: null,
                 answers: [],
             });
-            
+
             practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest(TestType.CUSTOM));
 
             await service.advanceModule('attempt-1', 'user-1');
@@ -425,9 +410,7 @@ describe('TestAttemptService', () => {
         it('throws NotFoundException when attempt is not owned', async () => {
             testAttemptRepository.findOne!.mockResolvedValue({ id: 'attempt-1', userId: 'other-user', answers: [] });
 
-            await expect(
-                service.updateTimeRemaining('attempt-1', { secondsRemaining: 120 }, 'user-1'),
-            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.updateTimeRemaining('attempt-1', { secondsRemaining: 120 }, 'user-1')).rejects.toBeInstanceOf(NotFoundException);
             expect(testAttemptRepository.save).not.toHaveBeenCalled();
         });
 
@@ -441,9 +424,7 @@ describe('TestAttemptService', () => {
 
             await service.updateTimeRemaining('attempt-1', { secondsRemaining: 120 }, 'user-1');
 
-            expect(testAttemptRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ id: 'attempt-1', moduleSecondsRemaining: 120 }),
-            );
+            expect(testAttemptRepository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 'attempt-1', moduleSecondsRemaining: 120 }));
         });
 
         it('rejects submitted attempt', async () => {
@@ -473,9 +454,7 @@ describe('TestAttemptService', () => {
 
             const result = await service.submit('attempt-1', 'user-1');
 
-            expect(testAttemptRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ completedAt: expect.any(Date) }),
-            );
+            expect(testAttemptRepository.save).toHaveBeenCalledWith(expect.objectContaining({ completedAt: expect.any(Date) }));
             expect(result.status).toBe('completed');
         });
 
@@ -527,10 +506,7 @@ describe('TestAttemptService', () => {
 
             expect(result.totalRaw).toBe(1);
             expect(result.totalScaled).toBe(700);
-            expect(result.sections.map((section) => section.name)).toEqual([
-                Section.READING_WRITING,
-                Section.MATH,
-            ]);
+            expect(result.sections.map((section) => section.name)).toEqual([Section.READING_WRITING, Section.MATH]);
         });
     });
 
@@ -538,9 +514,7 @@ describe('TestAttemptService', () => {
         it('throws NotFoundException when the attempt is not owned', async () => {
             testAttemptRepository.findOne!.mockResolvedValue(null);
 
-            await expect(service.getScoreDistribution('attempt-1', 'user-1')).rejects.toBeInstanceOf(
-                NotFoundException,
-            );
+            await expect(service.getScoreDistribution('attempt-1', 'user-1')).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('rejects unsubmitted attempt', async () => {
@@ -575,7 +549,7 @@ describe('TestAttemptService', () => {
 
         it('uses 200-800 buckets for check-in test', async () => {
             const attempt = { id: 'attempt-1', userId: 'user-1', testId: 'test-1', completedAt: new Date('2024-01-01T00:00:00.000Z'), moduleRoutes: {}, answers: [] };
-            
+
             testAttemptRepository.findOne!.mockResolvedValue(attempt);
             practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest(TestType.CHECK_IN));
             testAttemptRepository.find!.mockResolvedValue([attempt]);
@@ -697,16 +671,16 @@ describe('TestAttemptService', () => {
     describe('getUnfinishedPackets', () => {
         it("lists user's unfinished packets", async () => {
             const startedAt = new Date('2024-01-01T00:00:00.000Z');
-            testAttemptRepository.find!.mockResolvedValue([
-                { id: 'attempt-1', testId: 'test-1', startedAt, test: { title: 'Packet' } },
-            ]);
+            testAttemptRepository.find!.mockResolvedValue([{ id: 'attempt-1', testId: 'test-1', startedAt, test: { title: 'Packet' } }]);
 
             const result = await service.getUnfinishedPackets('user-1');
 
-            expect(testAttemptRepository.find).toHaveBeenCalledWith(expect.objectContaining({
-                where: expect.objectContaining({ userId: 'user-1', test: { type: TestType.CUSTOM } }),
-            }));
-            
+            expect(testAttemptRepository.find).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: expect.objectContaining({ userId: 'user-1', test: { type: TestType.CUSTOM } }),
+                }),
+            );
+
             expect(result).toEqual([{ id: 'attempt-1', testId: 'test-1', testTitle: 'Packet', startedAt }]);
         });
     });

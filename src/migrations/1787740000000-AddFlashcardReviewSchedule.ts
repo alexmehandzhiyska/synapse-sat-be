@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddFlashcardReviewSchedule1787740000000 implements MigrationInterface {
-    name = 'AddFlashcardReviewSchedule1787740000000'
+    name = 'AddFlashcardReviewSchedule1787740000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "flashcards" ADD "interval_days" integer NOT NULL DEFAULT 0`);

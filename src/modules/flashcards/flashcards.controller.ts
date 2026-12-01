@@ -10,7 +10,7 @@ import { FlashcardsService } from './flashcards.service';
 @UseGuards(StudentGuard)
 @Controller('flashcards')
 export class FlashcardsController {
-    constructor(private readonly flashcardsService: FlashcardsService) { }
+    constructor(private readonly flashcardsService: FlashcardsService) {}
 
     @Get()
     getAll(@Req() req: AuthenticatedRequest) {

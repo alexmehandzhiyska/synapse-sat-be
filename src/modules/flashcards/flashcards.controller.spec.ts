@@ -15,10 +15,7 @@ const request = {
 
 describe('FlashcardsController', () => {
     let controller: FlashcardsController;
-    let flashcardsService: Record<
-        'getAll' | 'getSuggestedDefinition' | 'create' | 'review' | 'update' | 'delete',
-        jest.Mock
-    >;
+    let flashcardsService: Record<'getAll' | 'getSuggestedDefinition' | 'create' | 'review' | 'update' | 'delete', jest.Mock>;
 
     beforeEach(async () => {
         flashcardsService = {

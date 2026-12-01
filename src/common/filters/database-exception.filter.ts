@@ -1,11 +1,4 @@
-import {
-    ArgumentsHost,
-    BadRequestException,
-    Catch,
-    ConflictException,
-    HttpException,
-    NotFoundException,
-} from '@nestjs/common';
+import { ArgumentsHost, BadRequestException, Catch, ConflictException, HttpException, NotFoundException } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
 import { EntityNotFoundError, QueryFailedError } from 'typeorm';
 
@@ -45,15 +38,11 @@ export class DatabaseExceptionFilter extends BaseExceptionFilter {
             case NOT_NULL_VIOLATION:
                 return new BadRequestException('A required field is missing.');
             case FOREIGN_KEY_VIOLATION:
-                return detail?.includes('is still referenced')
-                    ? new ConflictException("This record is still in use and can't be removed.")
-                    : new NotFoundException("A referenced record doesn't exist.");
+                return detail?.includes('is still referenced') ? new ConflictException("This record is still in use and can't be removed.") : new NotFoundException("A referenced record doesn't exist.");
             case UNIQUE_VIOLATION:
                 return new ConflictException('This record already exists.');
             case CHECK_VIOLATION:
-                return new BadRequestException(
-                    (constraint && CHECK_CONSTRAINT_MESSAGES[constraint]) ?? 'The request contains invalid data.',
-                );
+                return new BadRequestException((constraint && CHECK_CONSTRAINT_MESSAGES[constraint]) ?? 'The request contains invalid data.');
             default:
                 return null;
         }

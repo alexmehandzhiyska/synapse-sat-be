@@ -11,4 +11,4 @@ import { NotebookService } from './notebook.service';
     controllers: [NotebookController],
     providers: [NotebookService],
 })
-export class NotebookModule { }
+export class NotebookModule {}

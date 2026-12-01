@@ -10,7 +10,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { VerifyResetCodeDto } from './dto/verify-reset-code.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { JwtService } from '@nestjs/jwt'
+import { JwtService } from '@nestjs/jwt';
 import { MailService } from '../mail/mail.service';
 
 @Injectable()
@@ -23,14 +23,14 @@ export class AuthService {
     constructor(
         @InjectRepository(User) private readonly usersRepository: Repository<User>,
         private readonly jwtService: JwtService,
-        private readonly mailService: MailService
-    ) { }
+        private readonly mailService: MailService,
+    ) {}
 
     async register(registerDto: RegisterDto) {
         const email = registerDto.email.trim().toLowerCase();
 
         const existingUser = await this.usersRepository.findOne({
-            where: { email }
+            where: { email },
         });
 
         if (existingUser) {
@@ -46,7 +46,7 @@ export class AuthService {
             passwordHash,
             country: registerDto.country,
             city: registerDto.city,
-            school: registerDto.school
+            school: registerDto.school,
         });
 
         const savedUser = await this.usersRepository.save(user);
@@ -63,7 +63,7 @@ export class AuthService {
                 email: savedUser.email,
                 role: savedUser.role,
             },
-            ...tokens
+            ...tokens,
         };
     }
 
@@ -71,7 +71,7 @@ export class AuthService {
         const email = loginDto.email.trim().toLowerCase();
 
         const existingUser = await this.usersRepository.findOne({
-            where: { email }
+            where: { email },
         });
 
         if (!existingUser) {
@@ -98,9 +98,9 @@ export class AuthService {
                 firstName: existingUser.firstName,
                 lastName: existingUser.lastName,
                 email: existingUser.email,
-                role: existingUser.role
+                role: existingUser.role,
             },
-            ...tokens
+            ...tokens,
         };
     }
 
@@ -108,7 +108,7 @@ export class AuthService {
         const email = forgotPasswordDto.email.trim().toLowerCase();
 
         const user = await this.usersRepository.findOne({
-            where: { email }
+            where: { email },
         });
 
         if (user) {
@@ -127,7 +127,7 @@ export class AuthService {
 
         return {
             success: true,
-            message: 'If that email is registered, a verification code has been sent.'
+            message: 'If that email is registered, a verification code has been sent.',
         };
     }
 
@@ -135,14 +135,14 @@ export class AuthService {
         const email = verifyResetCodeDto.email.trim().toLowerCase();
 
         const user = await this.usersRepository.findOne({
-            where: { email }
+            where: { email },
         });
 
         await this.assertValidResetCode(user, verifyResetCodeDto.code);
 
         return {
             success: true,
-            message: 'Verification code confirmed.'
+            message: 'Verification code confirmed.',
         };
     }
 
@@ -150,7 +150,7 @@ export class AuthService {
         const email = resetPasswordDto.email.trim().toLowerCase();
 
         const user = await this.usersRepository.findOne({
-            where: { email }
+            where: { email },
         });
 
         await this.assertValidResetCode(user, resetPasswordDto.code);
@@ -162,13 +162,13 @@ export class AuthService {
 
         return {
             success: true,
-            message: 'Password reset successfully. Please log in with your new password.'
+            message: 'Password reset successfully. Please log in with your new password.',
         };
     }
 
     async getOne(userId: string) {
         const user = await this.usersRepository.findOne({
-            where: { id: userId }
+            where: { id: userId },
         });
 
         if (!user) {
@@ -183,13 +183,13 @@ export class AuthService {
             country: user.country,
             city: user.city,
             school: user.school,
-            role: user.role
+            role: user.role,
         };
     }
 
     async update(userId: string, updateProfileDto: UpdateProfileDto) {
         const user = await this.usersRepository.findOne({
-            where: { id: userId }
+            where: { id: userId },
         });
 
         if (!user) {
@@ -211,7 +211,7 @@ export class AuthService {
             country: user.country,
             city: user.city,
             school: user.school,
-            role: user.role
+            role: user.role,
         };
     }
 
@@ -238,7 +238,7 @@ export class AuthService {
 
         const accessToken = await this.jwtService.signAsync(payload, {
             secret: process.env.JWT_ACCESS_SECRET,
-            expiresIn: this.ACCESS_TOKEN_TTL
+            expiresIn: this.ACCESS_TOKEN_TTL,
         });
 
         return { accessToken };

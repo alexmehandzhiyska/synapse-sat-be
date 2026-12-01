@@ -8,7 +8,7 @@ import { StudyPlanService } from './study-plan.service';
 @UseGuards(StudentGuard)
 @Controller('study-plan')
 export class StudyPlanController {
-    constructor(private readonly studyPlanService: StudyPlanService) { }
+    constructor(private readonly studyPlanService: StudyPlanService) {}
 
     @Get('test-dates')
     getTestDates() {

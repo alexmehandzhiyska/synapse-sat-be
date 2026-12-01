@@ -9,7 +9,7 @@ import { NotebookService } from './notebook.service';
 @UseGuards(StudentGuard)
 @Controller('notebook')
 export class NotebookController {
-    constructor(private readonly notebookService: NotebookService) { }
+    constructor(private readonly notebookService: NotebookService) {}
 
     @Get()
     getByUser(@Req() req: AuthenticatedRequest) {
@@ -22,11 +22,7 @@ export class NotebookController {
     }
 
     @Patch(':id')
-    update(
-        @Param('id') id: string,
-        @Body() updateNotebookEntryDto: UpdateNotebookEntryDto,
-        @Req() req: AuthenticatedRequest,
-    ) {
+    update(@Param('id') id: string, @Body() updateNotebookEntryDto: UpdateNotebookEntryDto, @Req() req: AuthenticatedRequest) {
         return this.notebookService.update(req.user.userId, id, updateNotebookEntryDto);
     }
 

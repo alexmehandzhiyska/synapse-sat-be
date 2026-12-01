@@ -52,11 +52,7 @@ describe('NotebookService', () => {
         questionRepository = createMockRepository();
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                NotebookService,
-                { provide: getRepositoryToken(NotebookEntry), useValue: notebookRepository },
-                { provide: getRepositoryToken(Question), useValue: questionRepository },
-            ],
+            providers: [NotebookService, { provide: getRepositoryToken(NotebookEntry), useValue: notebookRepository }, { provide: getRepositoryToken(Question), useValue: questionRepository }],
         }).compile();
 
         service = module.get(NotebookService);
@@ -81,18 +77,14 @@ describe('NotebookService', () => {
         it('throws NotFoundException when the question does not exist', async () => {
             questionRepository.findOne!.mockResolvedValue(null);
 
-            await expect(
-                service.create('user-1', { questionId: 'question-1', what: 'w', why: 'w', how: 'h' }),
-            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.create('user-1', { questionId: 'question-1', what: 'w', why: 'w', how: 'h' })).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('throws ConflictException when the question is already in the notebook', async () => {
             questionRepository.findOne!.mockResolvedValue(buildQuestion());
             notebookRepository.findOne!.mockResolvedValue(buildEntry());
 
-            await expect(
-                service.create('user-1', { questionId: 'question-1', what: 'w', why: 'w', how: 'h' }),
-            ).rejects.toBeInstanceOf(ConflictException);
+            await expect(service.create('user-1', { questionId: 'question-1', what: 'w', why: 'w', how: 'h' })).rejects.toBeInstanceOf(ConflictException);
         });
 
         it('creates a new entry when the question exists and is not already saved', async () => {
@@ -120,17 +112,13 @@ describe('NotebookService', () => {
         it('throws NotFoundException when the entry does not exist', async () => {
             notebookRepository.findOne!.mockResolvedValue(null);
 
-            await expect(
-                service.update('user-1', 'missing-id', { what: 'w', why: 'w', how: 'h' }),
-            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.update('user-1', 'missing-id', { what: 'w', why: 'w', how: 'h' })).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('throws NotFoundException when the entry belongs to another user', async () => {
             notebookRepository.findOne!.mockResolvedValue({ ...buildEntry(), userId: 'other-user' });
 
-            await expect(
-                service.update('user-1', 'entry-1', { what: 'w', why: 'w', how: 'h' }),
-            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.update('user-1', 'entry-1', { what: 'w', why: 'w', how: 'h' })).rejects.toBeInstanceOf(NotFoundException);
         });
 
         it('updates the entry fields when owned by the user', async () => {

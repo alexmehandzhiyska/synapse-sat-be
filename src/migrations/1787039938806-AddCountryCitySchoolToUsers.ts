@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddCountryCitySchoolToUsers1787039938806 implements MigrationInterface {
-    name = 'AddCountryCitySchoolToUsers1787039938806'
+    name = 'AddCountryCitySchoolToUsers1787039938806';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "users" ADD "country" character varying`);
@@ -14,5 +14,4 @@ export class AddCountryCitySchoolToUsers1787039938806 implements MigrationInterf
         await queryRunner.query(`ALTER TABLE "users" DROP COLUMN "city"`);
         await queryRunner.query(`ALTER TABLE "users" DROP COLUMN "country"`);
     }
-
 }

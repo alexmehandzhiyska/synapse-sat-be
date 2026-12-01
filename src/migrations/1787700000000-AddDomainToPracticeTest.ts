@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddDomainToPracticeTest1787700000000 implements MigrationInterface {
-    name = 'AddDomainToPracticeTest1787700000000'
+    name = 'AddDomainToPracticeTest1787700000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
@@ -32,5 +32,4 @@ export class AddDomainToPracticeTest1787700000000 implements MigrationInterface 
         await queryRunner.query(`ALTER TABLE "practice_tests" DROP COLUMN "domain"`);
         await queryRunner.query(`DROP TYPE "public"."practice_tests_domain_enum"`);
     }
-
 }

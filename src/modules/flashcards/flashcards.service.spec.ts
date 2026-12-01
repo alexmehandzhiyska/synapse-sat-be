@@ -29,8 +29,7 @@ const buildFlashcard = (overrides: Partial<Flashcard> = {}) => ({
     ...overrides,
 });
 
-const mockFetchResponse = (response: Partial<Response>) =>
-    jest.spyOn(global, 'fetch').mockResolvedValue(response as Response);
+const mockFetchResponse = (response: Partial<Response>) => jest.spyOn(global, 'fetch').mockResolvedValue(response as Response);
 
 describe('getNextIntervalDays', () => {
     it('returns 1 day when forgot', () => {
@@ -58,10 +57,7 @@ describe('FlashcardsService', () => {
         flashcardRepository = createMockRepository();
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                FlashcardsService,
-                { provide: getRepositoryToken(Flashcard), useValue: flashcardRepository },
-            ],
+            providers: [FlashcardsService, { provide: getRepositoryToken(Flashcard), useValue: flashcardRepository }],
         }).compile();
 
         service = module.get(FlashcardsService);
@@ -114,17 +110,13 @@ describe('FlashcardsService', () => {
 
             await service.create('user-1', { word: 'Word', definition: 'Definition' });
 
-            expect(flashcardRepository.save).toHaveBeenCalledWith(
-                expect.objectContaining({ context: null, questionId: null }),
-            );
+            expect(flashcardRepository.save).toHaveBeenCalledWith(expect.objectContaining({ context: null, questionId: null }));
         });
 
         it('throws ConflictException for duplicate word', async () => {
             flashcardRepository.findOne!.mockResolvedValue(buildFlashcard());
 
-            await expect(
-                service.create('user-1', { word: 'WORD', definition: 'Definition' }),
-            ).rejects.toBeInstanceOf(ConflictException);
+            await expect(service.create('user-1', { word: 'WORD', definition: 'Definition' })).rejects.toBeInstanceOf(ConflictException);
 
             expect(flashcardRepository.save).not.toHaveBeenCalled();
         });
@@ -143,9 +135,7 @@ describe('FlashcardsService', () => {
         it('throws NotFoundException when flashcard is not owned', async () => {
             flashcardRepository.findOne!.mockResolvedValue(null);
 
-            await expect(
-                service.update('user-1', 'flashcard-1', { definition: 'New definition' }),
-            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(service.update('user-1', 'flashcard-1', { definition: 'New definition' })).rejects.toBeInstanceOf(NotFoundException);
 
             expect(flashcardRepository.save).not.toHaveBeenCalled();
         });
@@ -192,10 +182,8 @@ describe('FlashcardsService', () => {
         it('throws NotFoundException when flashcard is not owned', async () => {
             flashcardRepository.findOne!.mockResolvedValue(null);
 
-            await expect(
-                service.review('user-1', 'flashcard-1', { rating: FlashcardRating.KNEW_IT }),
-            ).rejects.toBeInstanceOf(NotFoundException);
-            
+            await expect(service.review('user-1', 'flashcard-1', { rating: FlashcardRating.KNEW_IT })).rejects.toBeInstanceOf(NotFoundException);
+
             expect(flashcardRepository.save).not.toHaveBeenCalled();
         });
     });
@@ -204,9 +192,7 @@ describe('FlashcardsService', () => {
         it('returns first definition from dictionary', async () => {
             const fetchSpy = mockFetchResponse({
                 ok: true,
-                json: async () => [
-                    { meanings: [{ definitions: [{ definition: 'Definition' }, { definition: 'Other' }] }] },
-                ],
+                json: async () => [{ meanings: [{ definitions: [{ definition: 'Definition' }, { definition: 'Other' }] }] }],
             });
 
             const result = await service.getSuggestedDefinition('  Word  ');

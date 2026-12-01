@@ -6,9 +6,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
-    constructor(
-        @InjectRepository(User) private readonly usersRepository: Repository<User>,
-    ) { }
+    constructor(@InjectRepository(User) private readonly usersRepository: Repository<User>) {}
 
     async findAll() {
         const users = await this.usersRepository.find({ order: { createdAt: 'DESC' } });

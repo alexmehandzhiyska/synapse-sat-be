@@ -14,7 +14,7 @@ export class NotebookService {
         private readonly notebookRepository: Repository<NotebookEntry>,
         @InjectRepository(Question)
         private readonly questionRepository: Repository<Question>,
-    ) { }
+    ) {}
 
     async getByUser(userId: string) {
         const entries = await this.notebookRepository.find({

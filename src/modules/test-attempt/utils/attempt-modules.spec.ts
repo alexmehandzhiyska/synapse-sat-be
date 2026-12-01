@@ -5,20 +5,14 @@ import { getAttemptModules, getRouteForModule1, isAdaptiveTest } from './attempt
 
 const buildModule = (id: string, position: number, variant: ModuleVariant | null = null) => ({ id, position, variant });
 
-const buildTest = (type: TestType, sections: { name: Section; modules: ReturnType<typeof buildModule>[] }[]) =>
-    ({ type, sections }) as unknown as PracticeTest;
+const buildTest = (type: TestType, sections: { name: Section; modules: ReturnType<typeof buildModule>[] }[]) => ({ type, sections }) as unknown as PracticeTest;
 
 const buildFullSection = (name: Section, prefix: string) => ({
     name,
-    modules: [
-        buildModule(`${prefix}-hard`, 2, ModuleVariant.HARD),
-        buildModule(`${prefix}-1`, 1),
-        buildModule(`${prefix}-easy`, 2, ModuleVariant.EASY),
-    ],
+    modules: [buildModule(`${prefix}-hard`, 2, ModuleVariant.HARD), buildModule(`${prefix}-1`, 1), buildModule(`${prefix}-easy`, 2, ModuleVariant.EASY)],
 });
 
-const moduleIds = (test: PracticeTest, routes = {}) =>
-    getAttemptModules(test, routes).map(({ module }) => module.id);
+const moduleIds = (test: PracticeTest, routes = {}) => getAttemptModules(test, routes).map(({ module }) => module.id);
 
 describe('isAdaptiveTest', () => {
     it('returns true for standard test', () => {
@@ -62,31 +56,15 @@ describe('getRouteForModule1', () => {
 
 describe('getAttemptModules', () => {
     it('orders reading & writing before math', () => {
-        const test = buildTest(TestType.STANDARD, [
-            buildFullSection(Section.MATH, 'math'),
-            buildFullSection(Section.READING_WRITING, 'rw'),
-        ]);
+        const test = buildTest(TestType.STANDARD, [buildFullSection(Section.MATH, 'math'), buildFullSection(Section.READING_WRITING, 'rw')]);
 
-        expect(getAttemptModules(test, {}).map(({ sectionName }) => sectionName)).toEqual([
-            Section.READING_WRITING,
-            Section.READING_WRITING,
-            Section.MATH,
-            Section.MATH,
-        ]);
+        expect(getAttemptModules(test, {}).map(({ sectionName }) => sectionName)).toEqual([Section.READING_WRITING, Section.READING_WRITING, Section.MATH, Section.MATH]);
     });
 
     it('takes routed module 2 per section', () => {
-        const test = buildTest(TestType.STANDARD, [
-            buildFullSection(Section.READING_WRITING, 'rw'),
-            buildFullSection(Section.MATH, 'math'),
-        ]);
+        const test = buildTest(TestType.STANDARD, [buildFullSection(Section.READING_WRITING, 'rw'), buildFullSection(Section.MATH, 'math')]);
 
-        expect(moduleIds(test, { [Section.READING_WRITING]: ModuleVariant.EASY, [Section.MATH]: ModuleVariant.HARD })).toEqual([
-            'rw-1',
-            'rw-easy',
-            'math-1',
-            'math-hard',
-        ]);
+        expect(moduleIds(test, { [Section.READING_WRITING]: ModuleVariant.EASY, [Section.MATH]: ModuleVariant.HARD })).toEqual(['rw-1', 'rw-easy', 'math-1', 'math-hard']);
     });
 
     it('defaults to hard module 2 without route', () => {
@@ -96,18 +74,13 @@ describe('getAttemptModules', () => {
     });
 
     it('returns every module of non-adaptive test by position', () => {
-        const test = buildTest(TestType.CUSTOM, [
-            { name: Section.MATH, modules: [buildModule('math-2', 2), buildModule('math-1', 1)] },
-        ]);
+        const test = buildTest(TestType.CUSTOM, [{ name: Section.MATH, modules: [buildModule('math-2', 2), buildModule('math-1', 1)] }]);
 
         expect(moduleIds(test, { [Section.MATH]: ModuleVariant.EASY })).toEqual(['math-1', 'math-2']);
     });
 
     it('does not mutate test', () => {
-        const test = buildTest(TestType.STANDARD, [
-            buildFullSection(Section.MATH, 'math'),
-            buildFullSection(Section.READING_WRITING, 'rw'),
-        ]);
+        const test = buildTest(TestType.STANDARD, [buildFullSection(Section.MATH, 'math'), buildFullSection(Section.READING_WRITING, 'rw')]);
 
         getAttemptModules(test, {});
 

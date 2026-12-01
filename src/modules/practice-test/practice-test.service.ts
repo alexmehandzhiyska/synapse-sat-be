@@ -35,7 +35,7 @@ export class PracticeTestService {
         private readonly userAnswerRepository: Repository<UserAnswer>,
         @InjectRepository(TestAttempt)
         private readonly testAttemptRepository: Repository<TestAttempt>,
-    ) { }
+    ) {}
 
     async create(createPracticeTestDto: CreatePracticeTestDto): Promise<PracticeTest> {
         const isCheckIn = createPracticeTestDto.type === TestType.CHECK_IN;
@@ -56,19 +56,17 @@ export class PracticeTestService {
 
         // Check-in tests have no separate sections and modules
         const sections = isCheckIn
-            ? [{
-                name: getSectionForDomain(createPracticeTestDto.domain!),
-                modules: [{ position: 1 }],
-            }]
+            ? [
+                  {
+                      name: getSectionForDomain(createPracticeTestDto.domain!),
+                      modules: [{ position: 1 }],
+                  },
+              ]
             : Object.values(SectionName).map((name) => ({
-                name,
-                // Module 2 has an easy and a hard version - the student gets one based on how they did on module 1
-                modules: [
-                    { position: 1 },
-                    { position: 2, variant: ModuleVariant.EASY },
-                    { position: 2, variant: ModuleVariant.HARD },
-                ],
-            }));
+                  name,
+                  // Module 2 has an easy and a hard version - the student gets one based on how they did on module 1
+                  modules: [{ position: 1 }, { position: 2, variant: ModuleVariant.EASY }, { position: 2, variant: ModuleVariant.HARD }],
+              }));
 
         const test = this.practiceTestRepository.create({
             title: createPracticeTestDto.title,
@@ -101,9 +99,7 @@ export class PracticeTestService {
 
         const candidates = await candidatesQuery.getMany();
 
-        const pool = dto.statuses.length > 0
-            ? await this.filterByStatus(candidates, userId, dto.statuses)
-            : candidates;
+        const pool = dto.statuses.length > 0 ? await this.filterByStatus(candidates, userId, dto.statuses) : candidates;
 
         if (pool.length === 0) {
             throw new BadRequestException('No questions match your filters.');
@@ -157,11 +153,7 @@ export class PracticeTestService {
         });
     }
 
-    private async filterByStatus(
-        candidates: Question[],
-        userId: string,
-        statusesSearched: QuestionStatusFilter[],
-    ): Promise<Question[]> {
+    private async filterByStatus(candidates: Question[], userId: string, statusesSearched: QuestionStatusFilter[]): Promise<Question[]> {
         if (candidates.length === 0) {
             return [];
         }
@@ -179,9 +171,7 @@ export class PracticeTestService {
             .addOrderBy('answer.answeredAt', 'DESC', 'NULLS LAST')
             .getMany();
 
-        const latestChoiceByQuestion = new Map(
-            latestAnswers.map((answer) => [answer.questionId, answer.selectedChoiceId])
-        );
+        const latestChoiceByQuestion = new Map(latestAnswers.map((answer) => [answer.questionId, answer.selectedChoiceId]));
 
         return candidates.filter((question) => {
             const selectedChoiceId = latestChoiceByQuestion.get(question.id) ?? null;
@@ -198,9 +188,7 @@ export class PracticeTestService {
 
         const correctChoice = question.answerChoices.find((choice) => choice.isCorrect);
 
-        return correctChoice?.id === selectedChoiceId
-            ? QuestionStatusFilter.CORRECT
-            : QuestionStatusFilter.INCORRECT;
+        return correctChoice?.id === selectedChoiceId ? QuestionStatusFilter.CORRECT : QuestionStatusFilter.INCORRECT;
     }
 
     async findAll(): Promise<PracticeTest[]> {
@@ -365,12 +353,7 @@ export class PracticeTestService {
         // Close the gap so the module's positions stay 1..n and the next added question doesn't reuse a position
         await this.questionRepository.manager.transaction(async (manager) => {
             await manager.delete(Question, { id: questionId });
-            await manager.decrement(
-                Question,
-                { moduleId: question.moduleId, position: MoreThan(question.position) },
-                'position',
-                1,
-            );
+            await manager.decrement(Question, { moduleId: question.moduleId, position: MoreThan(question.position) }, 'position', 1);
         });
     }
 

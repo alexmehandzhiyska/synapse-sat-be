@@ -6,13 +6,7 @@ import { Module } from '../modules/practice-test/entities/module.entity';
 import { PracticeTest } from '../modules/practice-test/entities/practice-test.entity';
 import { Question } from '../modules/practice-test/entities/question.entity';
 import { Section as SectionEntity } from '../modules/practice-test/entities/section.entity';
-import {
-    Difficulty,
-    Domain,
-    ModuleVariant,
-    Section,
-    TestType,
-} from '../modules/practice-test/enums/practice-test.enums';
+import { Difficulty, Domain, ModuleVariant, Section, TestType } from '../modules/practice-test/enums/practice-test.enums';
 
 const TEST_TITLE = 'Diagnostic Test';
 
@@ -54,7 +48,7 @@ const readingWritingModule1: SeedQuestion[] = [
     },
     {
         domain: Domain.CRAFT_AND_STRUCTURE,
-        passage: 'The engineer\'s design was praised as ingenious, solving a problem that had stumped the team for months with a single, elegant adjustment.',
+        passage: "The engineer's design was praised as ingenious, solving a problem that had stumped the team for months with a single, elegant adjustment.",
         prompt: 'As used in the text, "ingenious" most nearly means',
         difficulty: Difficulty.MEDIUM,
         choices: [
@@ -90,14 +84,14 @@ const readingWritingModule1: SeedQuestion[] = [
     },
     {
         domain: Domain.INFORMATION_AND_IDEAS,
-        passage: 'The memoir describes the author\'s childhood in short, unconnected vignettes rather than a single continuous story, mirroring how memory itself surfaces in fragments.',
+        passage: "The memoir describes the author's childhood in short, unconnected vignettes rather than a single continuous story, mirroring how memory itself surfaces in fragments.",
         prompt: 'Which statement is best supported by the text?',
         difficulty: Difficulty.MEDIUM,
         choices: [
-            ['A', 'The memoir\'s fragmented structure reflects how memory works.', true],
+            ['A', "The memoir's fragmented structure reflects how memory works.", true],
             ['B', 'The author forgot most of their childhood.', false],
             ['C', 'The memoir follows strict chronological order.', false],
-            ['D', 'Critics disliked the memoir\'s structure.', false],
+            ['D', "Critics disliked the memoir's structure.", false],
         ],
     },
     {
@@ -162,7 +156,7 @@ const readingWritingModule1: SeedQuestion[] = [
     },
     {
         domain: Domain.STANDARD_ENGLISH_CONVENTIONS,
-        passage: 'The recipe, which took the chef three attempts to perfect, ___ now a staple on the restaurant\'s menu.',
+        passage: "The recipe, which took the chef three attempts to perfect, ___ now a staple on the restaurant's menu.",
         prompt: 'Which choice completes the text so that it conforms to the conventions of Standard English?',
         difficulty: Difficulty.MEDIUM,
         choices: [
@@ -186,7 +180,7 @@ const readingWritingModule1: SeedQuestion[] = [
     },
     {
         domain: Domain.CRAFT_AND_STRUCTURE,
-        passage: 'The critic dismissed the novel\'s ending as contrived, arguing that it resolved every conflict too neatly.',
+        passage: "The critic dismissed the novel's ending as contrived, arguing that it resolved every conflict too neatly.",
         prompt: 'As used in the text, "contrived" most nearly means',
         difficulty: Difficulty.HARD,
         choices: [
@@ -213,7 +207,7 @@ const readingWritingModule1: SeedQuestion[] = [
 const readingWritingModule2Hard: SeedQuestion[] = [
     {
         domain: Domain.INFORMATION_AND_IDEAS,
-        passage: 'A wildlife group reintroduced beavers to a dried-up wetland. Within two years, the beavers\' dams had restored water flow and attracted several bird species that had not been seen in the area for decades.',
+        passage: "A wildlife group reintroduced beavers to a dried-up wetland. Within two years, the beavers' dams had restored water flow and attracted several bird species that had not been seen in the area for decades.",
         prompt: 'Which choice best states the main idea of the text?',
         difficulty: Difficulty.EASY,
         choices: [
@@ -225,7 +219,7 @@ const readingWritingModule2Hard: SeedQuestion[] = [
     },
     {
         domain: Domain.CRAFT_AND_STRUCTURE,
-        passage: 'The panel dismissed the applicant\'s proposal as too audacious, worried that its scope exceeded the program\'s modest budget.',
+        passage: "The panel dismissed the applicant's proposal as too audacious, worried that its scope exceeded the program's modest budget.",
         prompt: 'As used in the text, "audacious" most nearly means',
         difficulty: Difficulty.MEDIUM,
         choices: [
@@ -309,7 +303,7 @@ const readingWritingModule2Hard: SeedQuestion[] = [
     },
     {
         domain: Domain.CRAFT_AND_STRUCTURE,
-        passage: 'The startup\'s early growth was meteoric, tripling its user base in just six months before demand leveled off.',
+        passage: "The startup's early growth was meteoric, tripling its user base in just six months before demand leveled off.",
         prompt: 'As used in the text, "meteoric" most nearly means',
         difficulty: Difficulty.MEDIUM,
         choices: [
@@ -357,7 +351,7 @@ const readingWritingModule2Hard: SeedQuestion[] = [
     },
     {
         domain: Domain.CRAFT_AND_STRUCTURE,
-        passage: 'The architect\'s plan was called austere, stripped of ornamentation in favor of bare concrete and glass.',
+        passage: "The architect's plan was called austere, stripped of ornamentation in favor of bare concrete and glass.",
         prompt: 'As used in the text, "austere" most nearly means',
         difficulty: Difficulty.HARD,
         choices: [
@@ -975,14 +969,13 @@ async function seedDiagnosticTest(): Promise<void> {
                         }),
                     );
 
-                    const answerChoices = questionData.choices.map(
-                        ([label, content, isCorrect]) =>
-                            manager.create(AnswerChoice, {
-                                questionId: question.id,
-                                label,
-                                content,
-                                isCorrect,
-                            }),
+                    const answerChoices = questionData.choices.map(([label, content, isCorrect]) =>
+                        manager.create(AnswerChoice, {
+                            questionId: question.id,
+                            label,
+                            content,
+                            isCorrect,
+                        }),
                     );
 
                     await manager.save(AnswerChoice, answerChoices);

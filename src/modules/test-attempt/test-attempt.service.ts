@@ -32,7 +32,7 @@ export class TestAttemptService {
 
         @InjectRepository(LessonProgress)
         private readonly lessonProgressRepository: Repository<LessonProgress>,
-    ) { }
+    ) {}
 
     async getOne(attemptId: string, userId: string) {
         const testAttempt = await this.getOwnedAttempt(attemptId, userId);
@@ -101,13 +101,7 @@ export class TestAttemptService {
             await this.assertDomainLessonsWatched(test.domain, userId);
         }
 
-        await this.testAttemptRepository
-            .createQueryBuilder()
-            .insert()
-            .into(TestAttempt)
-            .values({ userId, testId, startedAt: new Date() })
-            .orIgnore()
-            .execute();
+        await this.testAttemptRepository.createQueryBuilder().insert().into(TestAttempt).values({ userId, testId, startedAt: new Date() }).orIgnore().execute();
 
         const activeAttempt = await this.testAttemptRepository.findOneOrFail({
             where: { userId, testId, completedAt: IsNull() },
@@ -133,12 +127,7 @@ export class TestAttemptService {
         }
     }
 
-    async upsertAnswer(
-        attemptId: string,
-        questionId: string,
-        dto: UpsertAnswerDto,
-        userId: string,
-    ): Promise<void> {
+    async upsertAnswer(attemptId: string, questionId: string, dto: UpsertAnswerDto, userId: string): Promise<void> {
         const testAttempt = await this.getActiveAttempt(attemptId, userId);
 
         let answer = await this.userAnswerRepository.findOne({
@@ -236,16 +225,9 @@ export class TestAttemptService {
             relations: { answers: true },
         });
 
-        const scores = completedAttempts.map(
-            (attempt) => buildScoreReport(attempt.id, test, attempt.answers, attempt.moduleRoutes).totalScaled,
-        );
+        const scores = completedAttempts.map((attempt) => buildScoreReport(attempt.id, test, attempt.answers, attempt.moduleRoutes).totalScaled);
 
-        const userScore = buildScoreReport(
-            testAttempt.id,
-            test,
-            testAttempt.answers,
-            testAttempt.moduleRoutes,
-        ).totalScaled;
+        const userScore = buildScoreReport(testAttempt.id, test, testAttempt.answers, testAttempt.moduleRoutes).totalScaled;
 
         const range = test.type === TestType.CHECK_IN ? CHECK_IN_RANGE : FULL_TEST_RANGE;
 
