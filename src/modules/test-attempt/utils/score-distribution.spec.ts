@@ -35,10 +35,10 @@ describe('buildScoreDistribution', () => {
         it('splits check-in range into 200-800 buckets', () => {
             const { buckets } = buildScoreDistribution([500], 500, CHECK_IN_RANGE);
 
-            expect(buckets).toHaveLength(12);
-            expect(buckets[0]).toEqual({ bucketStart: 200, bucketEnd: 250, count: 0 });
-            expect(buckets[6]).toEqual({ bucketStart: 500, bucketEnd: 550, count: 1 });
-            expect(buckets[11]).toEqual({ bucketStart: 750, bucketEnd: 800, count: 0 });
+            expect(buckets).toHaveLength(6);
+            expect(buckets[0]).toEqual({ bucketStart: 200, bucketEnd: 300, count: 0 });
+            expect(buckets[3]).toEqual({ bucketStart: 500, bucketEnd: 600, count: 1 });
+            expect(buckets[5]).toEqual({ bucketStart: 700, bucketEnd: 800, count: 0 });
         });
     });
 

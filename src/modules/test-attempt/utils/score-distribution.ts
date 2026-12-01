@@ -5,7 +5,7 @@ export interface ScoreRange {
 }
 
 export const FULL_TEST_RANGE: ScoreRange = { min: 400, max: 1600, bucketSize: 100 };
-export const CHECK_IN_RANGE: ScoreRange = { min: 200, max: 800, bucketSize: 50 };
+export const CHECK_IN_RANGE: ScoreRange = { min: 200, max: 800, bucketSize: 100 };
 
 export interface ScoreBucket {
     bucketStart: number;
