@@ -414,6 +414,10 @@ export class PracticeTestService {
             throw new NotFoundException(`Practice test ${id} not found.`);
         }
 
+        if (await this.hasAttempts(id)) {
+            throw new ConflictException("Students have already taken this test, so it can't be deleted.");
+        }
+
         await this.practiceTestRepository.delete(id);
     }
 }

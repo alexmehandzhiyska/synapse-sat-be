@@ -639,6 +639,15 @@ describe('PracticeTestService', () => {
             await expect(service.remove('missing-id')).rejects.toBeInstanceOf(NotFoundException);
         });
 
+        it('rejects deleting test with attempts', async () => {
+            practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1' });
+            testAttemptRepository.count!.mockResolvedValue(1);
+
+            await expect(service.remove('test-1')).rejects.toBeInstanceOf(ConflictException);
+            expect(testAttemptRepository.count).toHaveBeenCalledWith({ where: { testId: 'test-1' } });
+            expect(practiceTestRepository.delete).not.toHaveBeenCalled();
+        });
+
         it('deletes the test when it exists', async () => {
             practiceTestRepository.findOne!.mockResolvedValue({ id: 'test-1' });
 
