@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import { ArrayMinSize, IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { HasOneCorrectAnswer } from '../../../common/validators/has-one-correct-answer.validator';
 import { Difficulty, Domain } from '../enums/practice-test.enums';
 import { UpdateAnswerChoiceDto } from './update-answer-choice.dto';
 
@@ -24,6 +25,7 @@ export class UpdateQuestionDto {
     @IsOptional()
     @IsArray()
     @ArrayMinSize(2)
+    @HasOneCorrectAnswer()
     @ValidateNested({ each: true })
     @Type(() => UpdateAnswerChoiceDto)
     answerChoices?: UpdateAnswerChoiceDto[];

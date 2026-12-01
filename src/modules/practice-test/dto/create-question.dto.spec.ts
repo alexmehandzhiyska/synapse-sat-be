@@ -134,6 +134,18 @@ describe('CreateQuestionDto', () => {
             expect(hasErrorFor(errors, 'answerChoices')).toBe(true);
         });
 
+        it('rejects choices with no correct answer', async () => {
+            const errors = await validatePayload({ answerChoices: withChoice({ isCorrect: false }) });
+
+            expect(hasErrorFor(errors, 'answerChoices')).toBe(true);
+        });
+
+        it('rejects choices with several correct answers', async () => {
+            const errors = await validatePayload({ answerChoices: [validChoices[0], { ...validChoices[1], isCorrect: true }] });
+
+            expect(hasErrorFor(errors, 'answerChoices')).toBe(true);
+        });
+
         it('reports which choice and field are invalid', async () => {
             const errors = await validatePayload({ answerChoices: withChoice({ content: '' }) });
             const choiceErrors = errors.find((error) => error.property === 'answerChoices')!.children!;
