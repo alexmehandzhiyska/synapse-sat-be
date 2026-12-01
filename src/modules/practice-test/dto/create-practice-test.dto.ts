@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEnum, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { Domain, TestType } from '../enums/practice-test.enums';
 
 export class CreatePracticeTestDto {
@@ -7,7 +7,7 @@ export class CreatePracticeTestDto {
     @MaxLength(200)
     title: string;
 
-    @IsEnum(TestType)
+    @IsIn([TestType.STANDARD, TestType.CHECK_IN])
     type: TestType;
 
     // Required for check-in tests - the domain the test is scoped to.

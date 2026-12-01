@@ -62,6 +62,18 @@ describe('CreatePracticeTestDto', () => {
 
             expect(hasErrorFor(errors, 'type')).toBe(true);
         });
+
+        it('rejects diagnostic test', async () => {
+            const errors = await validatePayload({ type: TestType.DIAGNOSTIC });
+
+            expect(hasErrorFor(errors, 'type')).toBe(true);
+        });
+
+        it('rejects custom packet', async () => {
+            const errors = await validatePayload({ type: TestType.CUSTOM });
+
+            expect(hasErrorFor(errors, 'type')).toBe(true);
+        });
     });
 
     describe('domain', () => {
