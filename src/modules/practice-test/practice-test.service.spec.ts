@@ -293,6 +293,7 @@ describe('PracticeTestService', () => {
                 { id: 'choice-a', label: 'A', content: 'Old A', isCorrect: false },
                 { id: 'choice-b', label: 'B', content: 'Old B', isCorrect: true },
             ],
+            module: { section: { testId: 'test-1' } },
         });
 
         it('throws NotFoundException when the question does not exist', async () => {
@@ -340,6 +341,15 @@ describe('PracticeTestService', () => {
             expect(result.answerChoices.map((choice) => choice.label)).toEqual(['A', 'B']);
             expect(result.answerChoices[0]).toMatchObject({ content: 'New A', isCorrect: true });
             expect(result.answerChoices[1]).toMatchObject({ content: 'New B', isCorrect: false });
+        });
+
+        it('rejects editing question on test with attempts', async () => {
+            questionRepository.findOne!.mockResolvedValue(buildQuestion());
+            testAttemptRepository.count!.mockResolvedValue(1);
+
+            await expect(service.updateQuestion('question-1', { prompt: 'Prompt' })).rejects.toBeInstanceOf(ConflictException);
+            expect(testAttemptRepository.count).toHaveBeenCalledWith({ where: { testId: 'test-1' } });
+            expect(questionRepository.save).not.toHaveBeenCalled();
         });
     });
 

@@ -291,11 +291,16 @@ export class PracticeTestService {
     async updateQuestion(questionId: string, updateQuestionDto: UpdateQuestionDto): Promise<Question> {
         const question = await this.questionRepository.findOne({
             where: { id: questionId },
-            relations: { answerChoices: true },
+            relations: { answerChoices: true, module: { section: true } },
         });
 
         if (!question) {
             throw new NotFoundException(`Question ${questionId} not found.`);
+        }
+
+        // Past score reports are computed from the current questions, so editing one would change results students already got
+        if (await this.hasAttempts(question.module.section.testId)) {
+            throw new ConflictException("Students have already taken this test, so its questions can't be edited.");
         }
 
         if (updateQuestionDto.domain !== undefined) {
@@ -344,9 +349,7 @@ export class PracticeTestService {
         }
 
         // Removing a question would change the scores students already got on this test
-        const attemptCount = await this.testAttemptRepository.count({ where: { testId: question.module.section.testId } });
-
-        if (attemptCount > 0) {
+        if (await this.hasAttempts(question.module.section.testId)) {
             throw new ConflictException("Students have already taken this test, so its questions can't be deleted.");
         }
 
@@ -355,6 +358,10 @@ export class PracticeTestService {
             await manager.delete(Question, { id: questionId });
             await manager.decrement(Question, { moduleId: question.moduleId, position: MoreThan(question.position) }, 'position', 1);
         });
+    }
+
+    private async hasAttempts(testId: string): Promise<boolean> {
+        return (await this.testAttemptRepository.count({ where: { testId } })) > 0;
     }
 
     private sortSections(sections: Section[]): void {
