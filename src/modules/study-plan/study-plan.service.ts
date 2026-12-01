@@ -61,6 +61,10 @@ export class StudyPlanService {
             throw new BadRequestException('Your starting date needs to be today or later.');
         }
 
+        if (upsertStudyPlanDto.testDate < getToday()) {
+            throw new BadRequestException('Your test date has already passed. Pick an upcoming one.');
+        }
+
         if (upsertStudyPlanDto.prepStartDate > upsertStudyPlanDto.testDate) {
             throw new BadRequestException('Your starting date needs to be before your test date.');
         }

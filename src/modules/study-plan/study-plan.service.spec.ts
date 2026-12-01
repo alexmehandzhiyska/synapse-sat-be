@@ -140,6 +140,13 @@ describe('StudyPlanService', () => {
             expect(studyPlanRepository.save).not.toHaveBeenCalled();
         });
 
+        it('rejects passed test date even when start date is unchanged', async () => {
+            studyPlanRepository.findOne!.mockResolvedValue({ userId: 'user-1', goalScore: 1000, prepStartDate: '2025-06-01', testDate: '2025-08-23' });
+
+            await expect(service.upsert('user-1', { goalScore: 1200, prepStartDate: '2025-06-01', testDate: '2025-08-23' })).rejects.toBeInstanceOf(BadRequestException);
+            expect(studyPlanRepository.save).not.toHaveBeenCalled();
+        });
+
         it('rejects start date after test date', async () => {
             studyPlanRepository.findOne!.mockResolvedValue(null);
 
