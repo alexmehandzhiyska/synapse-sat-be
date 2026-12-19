@@ -188,9 +188,9 @@ export class LessonsService {
     }
 
     async completeLesson(lessonId: string, userId: string): Promise<void> {
-        const exisitngLesson = await this.lessonProgressRepository.findOne({ where: { userId, lessonId } });
+        const existingLesson = await this.lessonProgressRepository.findOne({ where: { userId, lessonId } });
 
-        if (exisitngLesson) {
+        if (existingLesson) {
             return;
         }
 
