@@ -1,8 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 
 import { Domain } from '../../practice-test/enums/practice-test.enums';
 
 @Entity({ name: 'lessons' })
+@Unique('UQ_lessons_domain_position', ['domain', 'position'])
 export class Lesson {
     @PrimaryGeneratedColumn('uuid')
     id: string;
