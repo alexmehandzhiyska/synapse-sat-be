@@ -198,7 +198,7 @@ export function buildScoreReport(attemptId: string, test: PracticeTest, answers:
     const attemptModules = getAttemptModules(test, moduleRoutes);
 
     const sections = SECTION_ORDER.map((sectionName) => test.sections.find((section) => section.name === sectionName))
-        .filter((section): section is SectionEntity => section != null)
+        .filter((section): section is SectionEntity => section !== undefined)
         .map((section) =>
             scoreSection(
                 section,
