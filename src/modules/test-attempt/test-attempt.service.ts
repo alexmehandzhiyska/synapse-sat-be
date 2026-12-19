@@ -47,32 +47,35 @@ export class TestAttemptService {
             order: { completedAt: 'DESC' },
         });
 
-        return Promise.all(
-            completedTests.map(async (testAttempt) => {
-                const test = await this.practiceTestRepository.findOneOrFail({
-                    where: { id: testAttempt.testId },
-                    relations: { sections: { modules: { questions: { answerChoices: true } } } },
-                });
+        const testIds = [...new Set(completedTests.map((testAttempt) => testAttempt.testId))];
 
-                const scoreReport = buildScoreReport(testAttempt.id, test, testAttempt.answers, testAttempt.moduleRoutes);
+        const tests = await this.practiceTestRepository.find({
+            where: { id: In(testIds) },
+            relations: { sections: { modules: { questions: { answerChoices: true } } } },
+        });
 
-                return {
-                    id: testAttempt.id,
-                    testId: testAttempt.testId,
-                    testTitle: testAttempt.test.title,
-                    isCheckIn: testAttempt.test.type === TestType.CHECK_IN,
-                    isCustom: testAttempt.test.type === TestType.CUSTOM,
-                    completedAt: testAttempt.completedAt,
-                    totalRaw: scoreReport.totalRaw,
-                    totalQuestions: scoreReport.sections.reduce((sum, section) => sum + section.total, 0),
-                    totalScaled: scoreReport.totalScaled,
-                    sections: scoreReport.sections.map((section) => ({
-                        name: section.name,
-                        scaled: section.scaled,
-                    })),
-                };
-            }),
-        );
+        const testById = new Map(tests.map((test) => [test.id, test]));
+
+        return completedTests.map((testAttempt) => {
+            const test = testById.get(testAttempt.testId)!;
+            const scoreReport = buildScoreReport(testAttempt.id, test, testAttempt.answers, testAttempt.moduleRoutes);
+
+            return {
+                id: testAttempt.id,
+                testId: testAttempt.testId,
+                testTitle: testAttempt.test.title,
+                isCheckIn: testAttempt.test.type === TestType.CHECK_IN,
+                isCustom: testAttempt.test.type === TestType.CUSTOM,
+                completedAt: testAttempt.completedAt,
+                totalRaw: scoreReport.totalRaw,
+                totalQuestions: scoreReport.sections.reduce((sum, section) => sum + section.total, 0),
+                totalScaled: scoreReport.totalScaled,
+                sections: scoreReport.sections.map((section) => ({
+                    name: section.name,
+                    scaled: section.scaled,
+                })),
+            };
+        });
     }
 
     async getUnfinishedPackets(userId: string) {

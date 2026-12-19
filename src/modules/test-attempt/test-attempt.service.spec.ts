@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { LessonProgress } from '../lessons/entities/lesson-progress.entity';
 import { Lesson } from '../lessons/entities/lesson.entity';
@@ -650,7 +650,7 @@ describe('TestAttemptService', () => {
                 ],
             };
             testAttemptRepository.find!.mockResolvedValue([attempt]);
-            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest());
+            practiceTestRepository.find!.mockResolvedValue([buildTest()]);
 
             const [summary] = await service.getAllCompleted('user-1');
 
@@ -680,11 +680,28 @@ describe('TestAttemptService', () => {
             };
 
             testAttemptRepository.find!.mockResolvedValue([attempt]);
-            practiceTestRepository.findOneOrFail!.mockResolvedValue(buildTest(TestType.CUSTOM));
+            practiceTestRepository.find!.mockResolvedValue([buildTest(TestType.CUSTOM)]);
 
             const [summary] = await service.getAllCompleted('user-1');
 
             expect(summary).toMatchObject({ isCustom: true, totalRaw: 1, totalQuestions: 3 });
+        });
+
+        it('loads each test once and keeps the attempts in order', async () => {
+            const buildAttempt = (id: string, testId: string, answers: object[] = []) => ({ id, testId, test: { title: testId }, moduleRoutes: {}, answers });
+
+            testAttemptRepository.find!.mockResolvedValue([buildAttempt('attempt-3', 'test-1', [{ questionId: 'q1', selectedChoiceId: 'q1-correct' }]), buildAttempt('attempt-2', 'test-2'), buildAttempt('attempt-1', 'test-1')]);
+            practiceTestRepository.find!.mockResolvedValue([{ ...buildTest(), id: 'test-2' }, buildTest()]);
+
+            const summaries = await service.getAllCompleted('user-1');
+
+            expect(practiceTestRepository.find).toHaveBeenCalledTimes(1);
+            expect(practiceTestRepository.find).toHaveBeenCalledWith(expect.objectContaining({ where: { id: In(['test-1', 'test-2']) } }));
+            expect(summaries.map(({ id, testId, totalRaw }) => ({ id, testId, totalRaw }))).toEqual([
+                { id: 'attempt-3', testId: 'test-1', totalRaw: 1 },
+                { id: 'attempt-2', testId: 'test-2', totalRaw: 0 },
+                { id: 'attempt-1', testId: 'test-1', totalRaw: 0 },
+            ]);
         });
     });
 
