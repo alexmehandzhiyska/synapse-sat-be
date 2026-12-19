@@ -15,7 +15,7 @@ import { MailService } from '../mail/mail.service';
 
 @Injectable()
 export class AuthService {
-    rounds: number = 10;
+    private readonly rounds = 10;
     private readonly logger = new Logger(AuthService.name);
     private readonly RESET_CODE_TTL_MS = 15 * 60 * 1000;
     private readonly ACCESS_TOKEN_TTL = '3h';
