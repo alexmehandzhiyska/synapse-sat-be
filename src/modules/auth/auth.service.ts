@@ -56,13 +56,7 @@ export class AuthService {
         return {
             success: true,
             message: 'User registered successfully',
-            user: {
-                id: savedUser.id,
-                firstName: savedUser.firstName,
-                lastName: savedUser.lastName,
-                email: savedUser.email,
-                role: savedUser.role,
-            },
+            user: this.toUserResponse(savedUser),
             ...tokens,
         };
     }
@@ -93,13 +87,7 @@ export class AuthService {
         return {
             success: true,
             message: 'User logged in successfully',
-            user: {
-                id: existingUser.id,
-                firstName: existingUser.firstName,
-                lastName: existingUser.lastName,
-                email: existingUser.email,
-                role: existingUser.role,
-            },
+            user: this.toUserResponse(existingUser),
             ...tokens,
         };
     }
@@ -175,16 +163,7 @@ export class AuthService {
             throw new UnauthorizedException('Access denied!');
         }
 
-        return {
-            id: user.id,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            country: user.country,
-            city: user.city,
-            school: user.school,
-            role: user.role,
-        };
+        return this.toProfileResponse(user);
     }
 
     async update(userId: string, updateProfileDto: UpdateProfileDto) {
@@ -203,16 +182,7 @@ export class AuthService {
         user.school = updateProfileDto.school;
         await this.usersRepository.save(user);
 
-        return {
-            id: user.id,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email,
-            country: user.country,
-            city: user.city,
-            school: user.school,
-            role: user.role,
-        };
+        return this.toProfileResponse(user);
     }
 
     private async assertValidResetCode(user: User | null, code: string): Promise<void> {
@@ -242,5 +212,24 @@ export class AuthService {
         });
 
         return { accessToken };
+    }
+
+    private toUserResponse(user: User) {
+        return {
+            id: user.id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            role: user.role,
+        };
+    }
+
+    private toProfileResponse(user: User) {
+        return {
+            ...this.toUserResponse(user),
+            country: user.country,
+            city: user.city,
+            school: user.school,
+        };
     }
 }
